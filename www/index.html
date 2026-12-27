@@ -1008,7 +1008,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), 0 6px 20px rgba(0, 0, 0, 0.42) !important;
 }
-.glass-emerald-btn, #btn-send {
+.glass-emerald-btn {
   background: radial-gradient(circle at 50% 25%, rgba(34, 197, 94, 0.38) 0%, rgba(16, 185, 129, 0.22) 65%, rgba(5, 150, 105, 0.34) 100%) !important;
   backdrop-filter: blur(22px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
@@ -1027,8 +1027,8 @@ body {
   box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35) !important;
 }
 .bbl.me {
-  background: #005C4B !important;
-  color: #E9EDEF !important;
+  background: var(--me-bubble-bg, #005C4B) !important;
+  color: #ffffff !important;
 }
 .bbl.ot {
   background: #202C33 !important;
@@ -1037,6 +1037,14 @@ body {
 .bbl .mt {
   color: rgba(233, 237, 239, 0.65) !important;
   opacity: 1 !important;
+}
+
+#btn-send {
+  background: var(--accent-color, #10B981) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 0 1px 0.8px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
 }
 </style>
 

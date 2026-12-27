@@ -6,29 +6,40 @@ window.fetch = async function(url, opts={}) {
   const cleanUrl = String(url).split("?")[0];
 
   if(cleanUrl === "/api/set_user") {
-    let u = body.username;
+    let u = (body.username || "").trim().toLowerCase();
     let r = await _origFetch(`${DB}/users/${u}.json`).then(x=>x.json()).catch(()=>null);
+    let curAv = (typeof r === "string") ? r : ((r && r.avatar) || "");
     if(!r) await _origFetch(`${DB}/users/${u}.json`, {method:"PUT", body:JSON.stringify({username:u, avatar:"", bio:""})});
-    return new Response(JSON.stringify({status:"sukses", username:u, avatar:(r&&r.avatar)||""}));
+    return new Response(JSON.stringify({status:"sukses", username:u, avatar:curAv}));
   }
   if(cleanUrl === "/api/set_avatar") {
-    await _origFetch(`${DB}/users/${body.username}.json`, {method:"PATCH", body:JSON.stringify({avatar:body.avatar})});
+    let u = (body.username || "").trim().toLowerCase();
+    await _origFetch(`${DB}/users/${u}.json`, {method:"PATCH", body:JSON.stringify({username:u, avatar:body.avatar})});
     return new Response(JSON.stringify({status:"sukses"}));
   }
   if(cleanUrl === "/api/users") {
     let r = await _origFetch(`${DB}/users.json`).then(x=>x.json()).catch(()=>({}));
     let out = {};
-    if(r) Object.keys(r).forEach(k => out[k] = (r[k]&&r[k].avatar)||"");
+    if(r && typeof r === "object") {
+      Object.entries(r).forEach(([k, v]) => {
+        let uname = k.trim().toLowerCase();
+        if(!uname) return;
+        if(typeof v === "string") out[uname] = v;
+        else if(v && typeof v === "object") out[uname] = v.avatar || "";
+        else out[uname] = "";
+      });
+    }
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/bio") {
     if(opts.method === "POST") {
-      await _origFetch(`${DB}/users/${body.username}.json`, {method:"PATCH", body:JSON.stringify({bio:body.bio})});
+      let u = (body.username || "").trim().toLowerCase();
+      await _origFetch(`${DB}/users/${u}.json`, {method:"PATCH", body:JSON.stringify({bio:body.bio})});
       return new Response(JSON.stringify({status:"sukses"}));
     }
     let r = await _origFetch(`${DB}/users.json`).then(x=>x.json()).catch(()=>({}));
     let bios = {};
-    if(r) Object.keys(r).forEach(k => { if(r[k] && r[k].bio !== undefined) bios[k] = r[k].bio; });
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => { if(v && typeof v === "object" && v.bio !== undefined) bios[k.trim().toLowerCase()] = v.bio; });
     return new Response(JSON.stringify(bios));
   }
   if(cleanUrl === "/api/online") {
@@ -41,8 +52,8 @@ window.fetch = async function(url, opts={}) {
     }
     let r = await _origFetch(`${DB}/presence.json`).then(x=>x.json()).catch(()=>({}));
     let out = {}, now = Date.now()/1000;
-    if(r) Object.entries(r).forEach(([k, v]) => {
-      if(v && typeof v === "object") out[k] = {on: (v.ts > 0 && (now - v.ts) < 15), jam: v.jam || ""};
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => {
+      if(v && typeof v === "object") out[k.trim().toLowerCase()] = {on: (v.ts > 0 && (now - v.ts) < 15), jam: v.jam || ""};
     });
     return new Response(JSON.stringify(out));
   }
@@ -54,7 +65,7 @@ window.fetch = async function(url, opts={}) {
     }
     let r = await _origFetch(`${DB}/typing.json`).then(x=>x.json()).catch(()=>({}));
     let out = {}, now = Date.now()/1000;
-    if(r) Object.entries(r).forEach(([k, v]) => { if(now - Number(v||0) < 5) out[decodeURIComponent(k)] = v; });
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => { if(now - Number(v||0) < 5) out[decodeURIComponent(k)] = v; });
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/kirim") {
@@ -77,7 +88,7 @@ window.fetch = async function(url, opts={}) {
   }
   if(cleanUrl === "/api/read") {
     let r = await _origFetch(`${DB}/pesan.json`).then(x=>x.json()).catch(()=>({}));
-    if(r) Object.entries(r).forEach(([k, m]) => {
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, m]) => {
       if(m && m.pengirim === body.peer && m.penerima === body.me && !m.read) {
         _origFetch(`${DB}/pesan/${k}.json`, {method:"PATCH", body:JSON.stringify({read:true})}).catch(()=>{});
       }
@@ -94,7 +105,9 @@ window.fetch = async function(url, opts={}) {
   }
   if(cleanUrl === "/api/follows") {
     let r = await _origFetch(`${DB}/follows.json`).then(x=>x.json()).catch(()=>({}));
-    return new Response(JSON.stringify(r || {}));
+    let out = {};
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => out[decodeURIComponent(k)] = v);
+    return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/toggle_follow") {
     let k = encodeURIComponent(`${body.me}->${body.target}`);
@@ -488,7 +501,7 @@ async function mp(){
   }catch(e){}
 }
 async function loadU(){try{let r=await fetch("/api/users").then(r=>r.json());if(r&&typeof r==="object")USERS_MAP=r;if(U){renderAv(document.getElementById("hdr-av"),U,USERS_MAP[U]);renderAv(document.getElementById("home-av"),U,USERS_MAP[U]);renderAv(document.getElementById("set-av"),U,USERS_MAP[U])}if(AC)renderAv(document.getElementById("room-av"),AC,USERS_MAP[AC]);cariUser()}catch(e){}}
-function cariUser(){let inp=document.getElementById("tu"),sl=document.getElementById("slist");if(!inp||!sl)return;let q=inp.value.trim().replace(/^@+/,"").toLowerCase();sl.innerHTML="";if(!q)return;let df=Object.keys(USERS_MAP||{}).filter(u=>u&&u!==U&&u.includes(q));df.forEach(u=>{let r=document.createElement("div");r.className="crd";r.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";let av=USERS_MAP[u]?`<img src="${USERS_MAP[u]}">`:u.charAt(0).toUpperCase();r.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px;background:${getAvBg(u)}">${av}</div><div style="flex:1"><div style="font-size:15px">@${u}</div></div><span>💬</span>`;r.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(u)};sl.appendChild(r)});if(q!==U&&!df.includes(q)){let rn=document.createElement("div");rn.className="crd";rn.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";rn.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px">${q.charAt(0).toUpperCase()}</div><div style="flex:1"><div style="font-size:15px">Chat dengan @${q}</div></div><span>➤</span>`;rn.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(q)};sl.appendChild(rn)}}
+function cariUser(){ if(Object.keys(USERS_MAP||{}).length <= 1) loadU();let inp=document.getElementById("tu"),sl=document.getElementById("slist");if(!inp||!sl)return;let q=inp.value.trim().replace(/^@+/,"").toLowerCase();sl.innerHTML="";if(!q)return;let df=Object.keys(USERS_MAP||{}).filter(u=>u&&u!==U&&u.includes(q));df.forEach(u=>{let r=document.createElement("div");r.className="crd";r.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";let av=USERS_MAP[u]?`<img src="${USERS_MAP[u]}">`:u.charAt(0).toUpperCase();r.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px;background:${getAvBg(u)}">${av}</div><div style="flex:1"><div style="font-size:15px">@${u}</div></div><span>💬</span>`;r.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(u)};sl.appendChild(r)});if(q!==U&&!df.includes(q)){let rn=document.createElement("div");rn.className="crd";rn.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";rn.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px">${q.charAt(0).toUpperCase()}</div><div style="flex:1"><div style="font-size:15px">Chat dengan @${q}</div></div><span>➤</span>`;rn.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(q)};sl.appendChild(rn)}}
 function bukaDariSearch(){let inp=document.getElementById("tu");if(!inp)return;let q=inp.value.trim().replace(/^@+/,"").toLowerCase();if(!q||q===U)return;inp.value="";document.getElementById("slist").innerHTML="";bukaChat(q)}
 
 async function loadFollows(){try{FOLLOWS_MAP=await fetch("/api/follows").then(r=>r.json());if(VIEW_U&&document.getElementById("profile-modal").style.display==="flex")bukaProfil(VIEW_U)}catch(e){}}
@@ -501,7 +514,13 @@ async function hapusAvatar(){USERS_MAP[U]="";init();await fetch("/api/set_avatar
 function terapkanWallpaper(){let wp=localStorage.getItem("glint_chat_wp")||"",rv=document.getElementById("room-view");if(rv){if(wp){rv.style.setProperty("background-image",`url(${wp})`,"important");rv.style.setProperty("--chat-wp-dim","1")}else{rv.style.setProperty("background-image","none","important");rv.style.setProperty("--chat-wp-dim","0")}}}
 function gantiWallpaper(e){const f=e.target.files[0];if(!f)return;kompresGambar(f,900,d=>{localStorage.setItem("glint_chat_wp",d);terapkanWallpaper()})}
 function hapusWallpaper(){localStorage.removeItem("glint_chat_wp");terapkanWallpaper()}
-const GLASS_THEMES={blue:{accent:"#0A84FF",meBg:"linear-gradient(145deg,rgba(10,132,255,.68),rgba(37,99,235,.42))",meBorder:"rgba(180,215,255,.45)"},emerald:{accent:"#10B981",meBg:"linear-gradient(145deg,rgba(16,185,129,.65),rgba(5,150,105,.4))",meBorder:"rgba(167,243,208,.45)"},purple:{accent:"#A855F7",meBg:"linear-gradient(145deg,rgba(168,85,247,.65),rgba(124,58,237,.42))",meBorder:"rgba(233,213,255,.45)"},rose:{accent:"#F43F5E",meBg:"linear-gradient(145deg,rgba(244,63,94,.68),rgba(225,29,72,.42))",meBorder:"rgba(254,205,211,.45)"},clear:{accent:"rgba(255,255,255,.32)",meBg:"linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.1))",meBorder:"rgba(255,255,255,.55)"}};
+const GLASS_THEMES = {
+  blue:    { accent: "#0A84FF", meBg: "#0058B8" },
+  emerald: { accent: "#10B981", meBg: "#005C4B" },
+  purple:  { accent: "#A855F7", meBg: "#5B21B6" },
+  rose:    { accent: "#F43F5E", meBg: "#9F1239" },
+  clear:   { accent: "#4B5563", meBg: "#2C353D" }
+};
 function pilihTema(n){const t=GLASS_THEMES[n]||GLASS_THEMES.blue;localStorage.setItem("glint_theme",n);document.documentElement.style.setProperty("--accent-color",t.accent);document.documentElement.style.setProperty("--me-bubble-bg",t.meBg);document.documentElement.style.setProperty("--me-bubble-border",t.meBorder)}
 async function muatBio(){try{let r=await fetch("/api/bio").then(r=>r.json());if(r&&typeof r==="object")BIOS_MAP=r;if(U){let hb=document.getElementById("home-bio"),ib=document.getElementById("inp-bio");if(hb)hb.innerText=BIOS_MAP[U]||"Available on GlintChat";if(ib&&document.activeElement!==ib&&BIOS_MAP[U]!==undefined)ib.value=BIOS_MAP[U]}}catch(e){}}
 async function simpanBio(){let ib=document.getElementById("inp-bio");if(!ib||!U)return;let v=ib.value.trim();BIOS_MAP[U]=v;await fetch("/api/bio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:U,bio:v})});alert("Bio diperbarui!")}
