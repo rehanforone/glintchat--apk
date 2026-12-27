@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GlintChat</title>
+<style>
+:root {
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --accent-color: #0A84FF;
+  --me-bubble-bg: linear-gradient(145deg, rgba(10, 132, 255, 0.85) 0%, rgba(0, 102, 224, 0.78) 100%);
+  --me-bubble-border: rgba(160, 210, 255, 0.45);
+  --glass-surface: rgba(24, 26, 32, 0.78);
+  --glass-elevated: rgba(34, 37, 46, 0.84);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #000000;
+  color: #ffffff;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 6px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.bg, #app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #000000;
+}
+#bg-overlay, .orb { display: none !important; }
+
+/* ================= 1. HEADER UTAMA (CRISP iOS BAR) ================= */
+.hdr {
+  margin: 8px 16px 6px;
+  padding: 0 14px 0 20px;
+  height: 54px;
+  background: var(--glass-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: var(--glass-border);
+  border-radius: 27px;
+  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.hdr h1 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+}
+.bdg {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 12px 4px 5px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffffff;
+}
+
+/* ================= 2. HALAMAN & KARTU SQUIRCLE TAJAM ================= */
+.pg {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px 104px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+.pg.act {
+  display: flex;
+  animation: iosFadeSlide 0.32s var(--ios-spring) forwards;
+}
+
+.crd, .lbox {
+  background: var(--glass-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: var(--glass-border);
+  border-radius: 24px;
+  padding: 15px 18px;
+  margin-bottom: 0;
+  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+.crd:active { background: rgba(45, 48, 60, 0.85); }
+
+/* ================= 3. INPUT & TOMBOL PRESISI iOS ================= */
+.inp {
+  width: 100%;
+  height: 44px;
+  background: rgba(28, 30, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-radius: 22px;
+  padding: 0 16px;
+  color: #ffffff;
+  outline: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.inp::placeholder { color: rgba(255, 255, 255, 0.45); font-weight: 500; }
+
+.btn {
+  width: 100%;
+  height: 46px;
+  background: var(--glass-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.45);
+  border-radius: 23px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: opacity 0.2s ease;
+}
+.btn:active { opacity: 0.78; }
+
+.rbtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--glass-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--glass-rim);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.rbtn:active { opacity: 0.75; }
+
+/* ================= 4. AVATAR & DAFTAR OBROLAN ================= */
+.av {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.av img { width: 100%; height: 100%; object-fit: cover; }
+
+#threads {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 90px;
+}
+
+/* ================= 5. RUANG OBROLAN (TAJAM + WALLPAPER CHAT) ================= */
+#room-view {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  padding: calc(env(safe-area-inset-top, 8px) + 6px) 14px 12px;
+  background-color: #000000;
+  background-size: cover;
+  background-position: center;
+  animation: iosPushRight 0.34s var(--ios-spring) forwards;
+}
+#room-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--chat-wp-dim, 0);
+}
+#room-view > * { position: relative; z-index: 1; }
+
+#room-header {
+  background: rgba(22, 24, 30, 0.82) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 27px !important;
+  padding: 8px 14px !important;
+  margin-bottom: 8px !important;
+  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+.bbl {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.38;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  word-wrap: break-word;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  transition: transform 0.25s var(--ios-spring);
+}
+.me {
+  align-self: flex-end;
+  background: var(--me-bubble-bg);
+  border-color: var(--me-bubble-border);
+  border-bottom-right-radius: 6px;
+}
+.ot {
+  align-self: flex-start;
+  background: rgba(34, 36, 44, 0.92);
+  border-color: rgba(255, 255, 255, 0.16);
+  border-bottom-left-radius: 6px;
+}
+.mt {
+  font-size: 10.5px;
+  opacity: 0.72;
+  margin-left: auto;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+  background: rgba(22, 24, 30, 0.85);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.6);
+  border-radius: 28px;
+  padding: 5px 6px;
+  margin-top: 6px;
+}
+.cbar .inp {
+  height: 40px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  padding: 0 14px;
+}
+.cbar .rbtn { width: 40px; height: 40px; }
+
+/* ================= 6. PIL NAVIGASI BAWAH (CRISP iOS LIQUID PILL) ================= */
+.dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94%;
+  max-width: 448px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 100;
+}
+.pill {
+  position: relative;
+  flex: 1;
+  height: 60px;
+  background: rgba(22, 24, 30, 0.82);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 30px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 32px rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 5px 6px;
+}
+.pill-slider {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  height: 48px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.4s var(--ios-spring), width 0.4s var(--ios-spring);
+  pointer-events: none;
+  z-index: 1;
+}
+.tab {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 48px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 9.5px;
+  font-weight: 600;
+  gap: 3px;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+.tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab.act { color: #ffffff; font-weight: 700; }
+
+.cbtn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(22, 24, 30, 0.82);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 32px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.cbtn:active { opacity: 0.78; }
+.cbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+
+/* ================= 7. MODAL OVERLAY & KEYFRAMES ================= */
+#login, #profile-modal, #friends-modal, #story-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+#login { z-index: 999; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.lbox { width: 100%; max-width: 340px; text-align: center; animation: iosModalZoom 0.34s var(--ios-spring) forwards; }
+
+#ios-context-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 14px;
+}
+
+@keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes iosFadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes iosPushRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes iosBubblePop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes iosModalZoom { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ================= ULTRA-SMOOTH 60FPS iOS SPRING ANIMATIONS ================= */
+:root {
+  --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* Akselerasi GPU tajam tanpa membuat font buram */
+.pg, #room-view, .crd, .btn, .rbtn, .cbtn, .pill-slider, .lbox, .bbl {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Sentuhan membal alami pada tombol & kartu */
+.crd { transition: transform 0.38s var(--ios-spring), background 0.25s ease !important; }
+.crd:active { transform: scale3d(0.975, 0.975, 1) !important; }
+.btn, .rbtn, .cbtn { transition: transform 0.32s var(--ios-pop), opacity 0.2s ease, background 0.25s ease !important; }
+.btn:active, .rbtn:active, .cbtn:active { transform: scale3d(0.91, 0.91, 1) !important; }
+
+/* Animasi Geser Masuk & Keluar Ruang Chat (iOS Navigation Push & Pop) */
+@keyframes iosRoomIn {
+  from { opacity: 0.4; transform: translate3d(100%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes iosRoomOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(100%, 0, 0); }
+}
+#room-view.opening { animation: iosRoomIn 0.38s var(--ios-ease) forwards !important; }
+#room-view.closing { animation: iosRoomOut 0.32s var(--ios-ease) forwards !important; }
+
+/* Animasi Muncul & Tutup Modal (Profil, Story, Call, Daftar Teman) */
+@keyframes iosSheetIn {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale3d(0.95, 0.95, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+@keyframes iosFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+#profile-modal[style*="flex"], #friends-modal[style*="flex"], #story-modal[style*="flex"], #call-screen[style*="flex"] {
+  animation: iosFadeIn 0.26s var(--ios-ease) forwards;
+}
+#profile-modal .lbox, #story-modal > div, #friends-modal > div {
+  animation: iosSheetIn 0.36s var(--ios-spring) forwards;
+}
+
+/* Animasi Kotak Reply & Tombol Kirim iMessage */
+@keyframes iosReplyIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.96, 0.96, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+#reply-preview[style*="flex"], #vn-recording-bar[style*="flex"] {
+  animation: iosReplyIn 0.28s var(--ios-spring) forwards;
+}
+#btn-send[style*="flex"] {
+  animation: iosBubblePop 0.28s var(--ios-pop) forwards;
+}
+
+/* Animasi Reaksi Emoji saat ditekan */
+.em-opt { transition: transform 0.25s var(--ios-pop) !important; }
+.em-opt:active { transform: scale3d(1.38, 1.38, 1) !important; }
+
+/* ================= iOS 26 CHROMATIC LIQUID GLASS & DRAGGABLE LENS ================= */
+
+/* 1. Wadah Pil Utama & Tombol Bulat Kanan ala iOS 26 */
+.pill, .cbtn {
+  background: linear-gradient(
+    180deg,
+    rgba(42, 44, 52, 0.72) 0%,
+    rgba(22, 24, 30, 0.84) 55%,
+    rgba(16, 18, 24, 0.90) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(210%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1.2px 1px rgba(255, 255, 255, 0.18),
+    inset 1px 0 0.8px rgba(120, 210, 255, 0.25),
+    inset -1px 0 0.8px rgba(255, 160, 210, 0.25),
+    0 14px 36px rgba(0, 0, 0, 0.82) !important;
+  touch-action: none;
+}
+
+/* 2. Lensa Tetesan Air Kaca (Droplet Slider) dengan Bias Pelangi & Efek Pembesar */
+.pill-slider {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  height: 50px;
+  border-radius: 30px;
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.10) 48%,
+    rgba(255, 255, 255, 0.22) 100%
+  ) !important;
+  backdrop-filter: blur(8px) brightness(1.25) contrast(1.12) !important;
+  -webkit-backdrop-filter: blur(8px) brightness(1.25) contrast(1.12) !important;
+  border: 1.2px solid rgba(255, 255, 255, 0.68) !important;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 2px rgba(120, 220, 255, 0.55),
+    inset 2px 0 2px rgba(255, 140, 180, 0.48),
+    inset -2px 0 2px rgba(130, 255, 200, 0.48),
+    0 6px 20px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), width 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+
+/* Saat lensa kaca sedang disentuh & diseret jari (Membesar & Elastis seperti tetesan air iOS 26) */
+.pill-slider.dragging {
+  transition: none !important;
+  transform-origin: center center;
+  box-shadow:
+    inset 0 2.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -2.5px 3px rgba(90, 210, 255, 0.85),
+    inset 2.5px 0 3px rgba(255, 110, 170, 0.75),
+    inset -2.5px 0 3px rgba(110, 255, 180, 0.75),
+    0 10px 28px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* 3. Seragamkan Semua Kartu, Header, & Kapsul Chat dengan Estetika Kaca iOS 26 */
+.hdr, .crd, .lbox, #room-header, .cbar {
+  background: linear-gradient(
+    170deg,
+    rgba(38, 40, 48, 0.74) 0%,
+    rgba(20, 22, 28, 0.84) 60%,
+    rgba(15, 17, 22, 0.90) 100%
+  ) !important;
+  backdrop-filter: blur(26px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1.2px 0.8px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.8px rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ================= TRUE iOS 26 MAGNIFYING DROPLET LENS ================= */
+.pill {
+  overflow: visible !important;
+  background: linear-gradient(
+    180deg,
+    rgba(48, 50, 58, 0.78) 0%,
+    rgba(24, 26, 32, 0.88) 50%,
+    rgba(16, 18, 22, 0.94) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow:
+    inset 0 1.5px 0.8px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 0.8px rgba(255, 255, 255, 0.20),
+    0 16px 38px rgba(0, 0, 0, 0.85) !important;
+}
+
+.pill-slider {
+  position: absolute !important;
+  top: 4px !important;
+  left: 6px !important;
+  height: 50px !important;
+  border-radius: 34px !important;
+  background: radial-gradient(
+    ellipse at 50% 18%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.18) 85%,
+    rgba(255, 255, 255, 0.38) 100%
+  ) !important;
+  backdrop-filter: blur(2px) brightness(1.32) contrast(1.18) !important;
+  -webkit-backdrop-filter: blur(2px) brightness(1.32) contrast(1.18) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    inset 0 3px 2px rgba(255, 255, 255, 1),
+    inset 0 -3px 3px rgba(80, 210, 255, 0.85),
+    inset 3px 0 3px rgba(255, 90, 150, 0.78),
+    inset -3px 0 3px rgba(100, 255, 190, 0.78),
+    0 10px 26px rgba(0, 0, 0, 0.65) !important;
+  mix-blend-mode: normal !important;
+  z-index: 5 !important;
+}
+
+/* Saat jari menyentuh & menggeser: Tetesan kaca meluap keluar batas atas & bawah pil persis seperti gambar referensi */
+.pill-slider.dragging {
+  top: -9px !important;
+  height: 76px !important;
+  border-radius: 40px !important;
+  backdrop-filter: url(#ios26-lens-refract) brightness(1.38) contrast(1.22) !important;
+  -webkit-backdrop-filter: brightness(1.38) contrast(1.22) !important;
+  box-shadow:
+    inset 0 4px 2.5px rgba(255, 255, 255, 1),
+    inset 0 -4px 4px rgba(60, 200, 255, 0.95),
+    inset 4px 0 4px rgba(255, 70, 140, 0.88),
+    inset -4px 0 4px rgba(90, 255, 180, 0.88),
+    0 14px 34px rgba(0, 0, 0, 0.78) !important;
+}
+
+/* Efek pembesaran ikon & teks tepat di bawah lensa kaca saat dilewati */
+.tab.under-lens {
+  color: #ffffff !important;
+  transform: scale3d(1.18, 1.18, 1) !important;
+  transition: transform 0.12s ease, color 0.12s ease !important;
+}
+
+/* ================= EXACT iOS 26 LIQUID GLASS: IDLE vs DRAGGING ================= */
+
+/* Wadah Pil Utama & Tombol Bulat Kanan (Tepi Putih Tajam, Kaca Gelap Bersih) */
+.pill, .cbtn {
+  overflow: visible !important;
+  background: linear-gradient(
+    180deg,
+    rgba(44, 46, 52, 0.78) 0%,
+    rgba(22, 23, 28, 0.88) 50%,
+    rgba(16, 17, 21, 0.94) 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 30px rgba(0, 0, 0, 0.82) !important;
+  touch-action: none;
+}
+
+/* A. KONDISI DIAM (SEBELUM DIGESER): Pil Abu-abu Halus di Dalam Wadah, 0% Blur, 0% Pelangi */
+.pill-slider {
+  position: absolute !important;
+  top: 4px !important;
+  left: 5px !important;
+  height: 50px !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  transition:
+    transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    top 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.28s ease !important;
+  pointer-events: none;
+  z-index: 1 !important;
+}
+
+/* B. KONDISI SAAT DIGESER JARI: Tetesan Kaca Bening Meluap + Bias Pelangi RGB + Pembesar */
+.pill-slider.dragging {
+  top: -11px !important;
+  height: 80px !important;
+  border-radius: 42px !important;
+  background: radial-gradient(
+    ellipse at 50% 15%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.02) 42%,
+    rgba(255, 255, 255, 0.04) 75%,
+    rgba(255, 255, 255, 0.26) 100%
+  ) !important;
+  backdrop-filter: brightness(1.28) contrast(1.16) !important;
+  -webkit-backdrop-filter: brightness(1.28) contrast(1.16) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  /* Efek Chromatic Aberration (Pelangi Merah-Biru-Cyan-Kuning) persis di lengkungan atas & bawah */
+  box-shadow:
+    inset 0 3px 1.5px rgba(255, 255, 255, 1),
+    inset 0 6px 5px rgba(0, 195, 255, 0.85),
+    inset 0 9px 7px rgba(255, 65, 120, 0.75),
+    inset 0 -3px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -6px 5px rgba(255, 200, 40, 0.85),
+    inset 0 -9px 7px rgba(70, 160, 255, 0.85),
+    inset 4px 0 4px rgba(255, 80, 160, 0.65),
+    inset -4px 0 4px rgba(80, 255, 190, 0.65),
+    0 14px 32px rgba(0, 0, 0, 0.75) !important;
+  transition: none !important;
+  z-index: 6 !important;
+}
+
+/* Teks & Ikon Tetap Tajam 100%, Hanya Membesar Saat Tepat Berada di Bawah Tetesan Lensa */
+.tab {
+  z-index: 3 !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease !important;
+}
+.tab.under-lens {
+  color: #ffffff !important;
+  transform: scale3d(1.22, 1.22, 1) !important;
+}
+
+/* ================= REALISTIC iOS 26 OPTICAL LIQUID GLASS DROPLET ================= */
+
+/* Kondisi Diam (Sebelum Digeser): Bersih, Tajam, Tanpa Kabut & Tanpa Pelangi */
+.pill-slider {
+  position: absolute !important;
+  top: 4px !important;
+  left: 5px !important;
+  height: 50px !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  z-index: 1 !important;
+}
+
+/* Kondisi Saat Digeser Jari: Kapsul Oval Lebar, Tengah 100% Bening, Bibir Lensa Pelangi Fresnel */
+.pill-slider.dragging {
+  top: -10px !important;
+  height: 78px !important;
+  border-radius: 40px !important;
+  /* Tengah 100% bening transparan agar tidak ada kabut putih di dalam lensa */
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.00) 0%,
+    rgba(255, 255, 255, 0.00) 64%,
+    rgba(255, 255, 255, 0.14) 86%,
+    rgba(255, 255, 255, 0.48) 100%
+  ) !important;
+  backdrop-filter: url(#ios26-real-glass) contrast(1.12) brightness(1.15) !important;
+  -webkit-backdrop-filter: contrast(1.12) brightness(1.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  /* Dispersi Chromatic Aberration (Pelangi Tipis Tajam hanya di Bibir Lensa Atas & Bawah) */
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.95),
+    inset 0 4.5px 2px rgba(0, 210, 255, 0.90),
+    inset 0 7px 3px rgba(255, 50, 110, 0.85),
+    inset 0 -2px 1px rgba(255, 255, 255, 0.90),
+    inset 0 -4.5px 2px rgba(255, 210, 30, 0.90),
+    inset 0 -7px 3px rgba(50, 150, 255, 0.90),
+    inset 3px 0 2px rgba(255, 70, 150, 0.65),
+    inset -3px 0 2px rgba(70, 255, 180, 0.65),
+    0 12px 28px rgba(0, 0, 0, 0.72) !important;
+  transition: none !important;
+  z-index: 6 !important;
+}
+
+/* Pembesaran Optik Halus pada Ikon & Huruf di Bawah Tetesan Lensa */
+.tab.under-lens {
+  color: #ffffff !important;
+  transform: scale3d(1.16, 1.16, 1) !important;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+/* ================= REALISTIC PROPORTIONAL iOS LIQUID GLASS ================= */
+.pill, .cbtn {
+  overflow: hidden !important;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 48, 56, 0.78) 0%,
+    rgba(22, 24, 30, 0.88) 55%,
+    rgba(16, 17, 22, 0.94) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow:
+    inset 0 1.2px 0.6px rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0.6px rgba(255, 255, 255, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.82) !important;
+  touch-action: none;
+}
+
+/* Kapsul Seleksi Kaca Realistis (Ukuran tetap proporsional, tidak lonjong) */
+.pill-slider {
+  position: absolute !important;
+  top: 4px !important;
+  left: 5px !important;
+  height: 50px !important;
+  border-radius: 25px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.14) 100%
+  ) !important;
+  backdrop-filter: brightness(1.18) !important;
+  -webkit-backdrop-filter: brightness(1.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1.5px 0.8px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0.8px rgba(255, 255, 255, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.38) !important;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), width 0.35s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  pointer-events: none;
+  z-index: 1 !important;
+}
+
+/* Saat digeser jari: Kilau kaca sedikit lebih terang & mengikuti jari 1:1 tanpa mengubah bentuk jadi lonjong */
+.pill-slider.dragging {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.20) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    inset 0 1.8px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.2px 1px rgba(255, 255, 255, 0.30),
+    0 6px 18px rgba(0, 0, 0, 0.48) !important;
+  transition: none !important;
+}
+
+.tab.under-lens {
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+/* ================= FIX KAPSUL PIL TIDAK TERPOTONG ================= */
+.pill {
+  height: 60px !important;
+  padding: 5px 6px !important;
+  overflow: visible !important;
+}
+.pill-slider, .pill-slider.dragging {
+  top: 4px !important;
+  height: 50px !important;
+  border-radius: 25px !important;
+}
+.tab {
+  height: 50px !important;
+}
+
+/* ================= LIQUID GLASS V2 (EXACT REFERENCE STYLE) ================= */
+
+/* 1. Wadah Pil Utama & Tombol Bulat Kanan: Kaca Bening Gelap (Smoky Translucent) */
+.pill, .cbtn {
+  height: 62px !important;
+  background: rgba(24, 26, 32, 0.58) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.72) !important;
+  overflow: hidden !important;
+}
+.cbtn { width: 62px !important; }
+.pill { padding: 5px !important; }
+
+/* 2. Kapsul Seleksi di Dalam Pil (Jernih, Rapi, Garis Kilau Tipis Atas-Bawah) */
+.pill-slider, .pill-slider.dragging {
+  position: absolute !important;
+  top: 5px !important;
+  left: 5px !important;
+  height: 50px !important;
+  border-radius: 26px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.10) 100%
+  ) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1.2px 0.6px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.6px rgba(255, 255, 255, 0.18),
+    0 4px 12px rgba(0, 0, 0, 0.28) !important;
+  z-index: 1 !important;
+}
+
+/* 3. Warna Ikon & Teks Tab Aktif Menyala Biru iOS (Persis Gambar Liquid Glass V2) */
+.tab {
+  height: 50px !important;
+  color: rgba(255, 255, 255, 0.58) !important;
+  transition: color 0.25s ease !important;
+}
+.tab.act, .tab.under-lens {
+  color: #3B82F6 !important;
+  font-weight: 700 !important;
+}
+.tab.act svg, .tab.under-lens svg {
+  stroke: #3B82F6 !important;
+}
+
+/* 4. Seragamkan Semua Kartu, Header, & Kapsul Chat ke Gaya Liquid Glass V2 */
+.hdr, .crd, .lbox, #room-header, .cbar {
+  background: rgba(24, 26, 32, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 10px 28px rgba(0, 0, 0, 0.62) !important;
+}
+
+/* ================= REAL-TIME BLUR ROOM MENU & HAIRLINE DIVIDERS ================= */
+#room-menu-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#room-menu-card {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 8px) + 66px);
+  right: 16px;
+  width: 230px;
+  background: rgba(24, 26, 32, 0.68);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 42px rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  animation: iosModalZoom 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rm-item {
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+.rm-item:last-child { border-bottom: none; }
+.rm-item:active { background: rgba(255, 255, 255, 0.12); }
+
+/* ================= UNIFIED MENU-STYLE REAL-TIME GLASS BLUR ================= */
+.pill, .cbtn, .hdr, .crd, .lbox, #room-header, .cbar, .inp, .rbtn, #in-chat-search, #reply-preview {
+  background: rgba(24, 26, 32, 0.68) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 36px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Pertahankan tombol Kirim & tombol Terima Panggilan tetap berwarna aksen saat aktif */
+#btn-send {
+  background: var(--accent-color, #0A84FF) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+#btn-answer-call {
+  background: #30D158 !important;
+}
+
+/* ================= CRYSTAL CLEAR iOS GLASS (EXACT REFERENCE OPTICS) ================= */
+
+/* 1. Seluruh Kartu, Header, Pil Navigasi, Tombol Bulat & Menu Kaca */
+.pill, .cbtn, .hdr, .crd, .lbox, #room-header, .inp, .rbtn, #in-chat-search, #reply-preview, #room-menu-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.07) 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(180%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 2. Kapsul Ketik "Ketik pesan" Jernih seperti Gambar Referensi */
+.cbar > div {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.07) 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.48),
+    0 6px 20px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* 3. Tombol Mikrofon (VN) dengan Kilau Kaca Emerald Jernih Persis Gambar Referensi */
+#btn-vn {
+  background: radial-gradient(
+    circle at 50% 25%,
+    rgba(34, 197, 94, 0.36) 0%,
+    rgba(16, 185, 129, 0.22) 65%,
+    rgba(5, 150, 105, 0.32) 100%
+  ) !important;
+  border: 1px solid rgba(74, 222, 128, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0.8px rgba(187, 247, 208, 0.65),
+    0 6px 18px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* 4. Gelembung Chat Lawan Bicara & Pengirim Tetap Jernih Kontras */
+.bbl.ot {
+  background: rgba(255, 255, 255, 0.11) !important;
+  backdrop-filter: blur(20px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* ================= CRYSTAL GLASS SEND & VN RECORDING BAR ================= */
+.glass-pill-input {
+  background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.07) 100%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+}
+.glass-emerald-btn, #btn-send {
+  background: radial-gradient(circle at 50% 25%, rgba(34, 197, 94, 0.38) 0%, rgba(16, 185, 129, 0.22) 65%, rgba(5, 150, 105, 0.34) 100%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(74, 222, 128, 0.50) !important;
+  box-shadow: inset 0 1px 0.8px rgba(187, 247, 208, 0.70), 0 6px 18px rgba(16, 185, 129, 0.28) !important;
+}
+
+#vn-recording-bar div { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#vn-recording-bar > .glass-pill-input { background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.07) 100%) !important; border: 1px solid rgba(255,255,255,0.25) !important; box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.45), 0 6px 20px rgba(0,0,0,0.42) !important; }
+
+/* ================= SOLID WHATSAPP iOS DARK BUBBLES (NO BLUR / NO TRANSPARENCY) ================= */
+.bbl {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35) !important;
+}
+.bbl.me {
+  background: #005C4B !important;
+  color: #E9EDEF !important;
+}
+.bbl.ot {
+  background: #202C33 !important;
+  color: #E9EDEF !important;
+}
+.bbl .mt {
+  color: rgba(233, 237, 239, 0.65) !important;
+  opacity: 1 !important;
+}
+</style>
+
+<div id="profile-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,7,12,.88);backdrop-filter:blur(26px);align-items:center;justify-content:center;padding:20px">
+  <div class="lbox" style="max-width:340px;position:relative">
+    <button onclick="document.getElementById('profile-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px">✕</button>
+    <div class="av" id="pm-av" style="width:86px;height:86px;font-size:36px;margin:0 auto 12px">U</div>
+    <h3 id="pm-name" style="font-size:20px;font-weight:800">@user</h3>
+    <div id="pm-bio" style="font-size:13px;opacity:.85;margin-top:6px;font-weight:600;padding:0 10px">Available on GlintChat</div><div id="pm-rel-badge" style="font-size:11px;opacity:.55;margin-top:4px;font-weight:600">Pengguna GlintChat</div>
+    <div style="display:flex;justify-content:center;gap:24px;margin:16px 0;padding:12px;background:rgba(255,255,255,.06);border-radius:20px">
+      <div><div id="pm-followers" style="font-size:18px;font-weight:800">0</div><div style="font-size:11px;opacity:.6">Pengikut</div></div>
+      <div style="width:1px;background:rgba(255,255,255,.15)"></div>
+      <div><div id="pm-following" style="font-size:18px;font-weight:800">0</div><div style="font-size:11px;opacity:.6">Mengikuti</div></div>
+    </div>
+    <button id="pm-follow-btn" class="btn" onclick="klikFollowProfil()" style="margin-top:4px">Follow</button>
+    <button class="btn" onclick="document.getElementById('profile-modal').style.display='none';document.getElementById('file-wp').click()" style="background:rgba(255,255,255,.12);margin-top:8px">Ubah Wallpaper Chat</button>
+    <button class="btn" onclick="document.getElementById('profile-modal').style.display='none';bukaChat(VIEW_U)" style="background:rgba(255,255,255,.08);margin-top:8px">Kirim Pesan</button>
+  </div>
+</div>
+
+<div id="friends-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(5,7,12,.88);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
+  <div class="hdr" style="margin:0 0 14px 0"><h2 style="font-size:18px">Daftar Teman</h2><button onclick="document.getElementById('friends-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
+  <div id="friends-modal-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+</div>
+
+
+<div id="ios-context-overlay" onclick="tutupContextMenu()">
+  <!-- Pil Reaksi Emoji Mengambang di Atas Pesan -->
+  <div onclick="event.stopPropagation()" style="background:rgba(28,30,38,0.88);backdrop-filter:blur(34px);border:1px solid rgba(255,255,255,0.32);box-shadow:inset 0 1.2px 0.8px rgba(255,255,255,0.6),0 14px 35px rgba(0,0,0,0.75);padding:10px 18px;border-radius:50px;display:flex;align-items:center;gap:14px;font-size:26px;animation:iosModalZoom 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards">
+    <span class="em-opt" data-em="❤️" style="cursor:pointer;transition:transform .2s">❤️</span>
+    <span class="em-opt" data-em="😂" style="cursor:pointer;transition:transform .2s">😂</span>
+    <span class="em-opt" data-em="😮" style="cursor:pointer;transition:transform .2s">😮</span>
+    <span class="em-opt" data-em="😢" style="cursor:pointer;transition:transform .2s">😢</span>
+    <span class="em-opt" data-em="👍" style="cursor:pointer;transition:transform .2s">👍</span>
+  </div>
+
+  <!-- Pratinjau Gelembung Pesan yang Ditekan Lama -->
+  <div id="ctx-msg-preview" onclick="event.stopPropagation()" style="max-width:82%;padding:12px 16px;border-radius:22px;font-size:15px;line-height:1.4;background:rgba(34,37,48,0.92);border:1px solid rgba(255,255,255,0.28);box-shadow:0 18px 45px rgba(0,0,0,0.8);color:#fff;word-wrap:break-word;animation:iosModalZoom 0.26s cubic-bezier(0.32,0.72,0,1) forwards"></div>
+
+  <!-- Menu Aksi Kaca iOS di Bawah Pesan -->
+  <div onclick="event.stopPropagation()" style="width:210px;background:rgba(28,30,38,0.88);backdrop-filter:blur(34px);border:1px solid rgba(255,255,255,0.25);border-radius:20px;overflow:hidden;box-shadow:0 14px 35px rgba(0,0,0,0.75);animation:iosModalZoom 0.3s cubic-bezier(0.32,0.72,0,1) forwards">
+    <div id="ctx-btn-reply" style="padding:13px 18px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);cursor:pointer"><span>Balas</span><span>↩</span></div>
+    <div id="ctx-btn-copy" style="padding:13px 18px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);cursor:pointer"><span>Salin Teks</span><span>❐</span></div>
+    <div id="ctx-btn-delete" style="padding:13px 18px;font-size:14px;font-weight:800;color:#ff453a;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Hapus</span><span>🗑️</span></div>
+  </div>
+</div>
+<div id="room-menu-overlay" onclick="tutupRoomMenu()">
+  <div id="room-menu-card" onclick="event.stopPropagation()">
+    <!-- Halaman Menu 1 -->
+    <div id="rm-page-1">
+      <div class="rm-item" onclick="aksiMenuChat('kontak')"><span>Lihat kontak</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('cari')"><span>Cari</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('media')"><span>Media &amp; foto</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('mute')"><span id="rm-mute-lbl">Senyapkan notifikasi</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('temp')"><span id="rm-temp-lbl">Pesan sementara</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('tema')"><span>Tema obrolan</span></div>
+      <div class="rm-item" onclick="bukaSubMenuLainnya()"><span>Lainnya</span><span style="opacity:.7">▶</span></div>
+    </div>
+    <!-- Halaman Menu 2 (Submenu Lainnya) -->
+    <div id="rm-page-2" style="display:none">
+      <div class="rm-item" onclick="kembaliMenuUtama()" style="background:rgba(255,255,255,0.06)"><span style="opacity:.75">◀ Kembali</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('bersihkan')"><span>Bersihkan obrolan</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('ekspor')"><span>Ekspor obrolan</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('blokir')" style="color:#ff453a"><span id="rm-block-lbl">Blokir</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Galeri Media Obrolan -->
+<div id="media-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.82);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
+  <div class="hdr" style="margin:0 0 14px 0" onclick="event.stopPropagation()"><h2 style="font-size:18px">Media &amp; Foto</h2><button onclick="document.getElementById('media-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
+  <div id="media-grid" onclick="event.stopPropagation()" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start"></div>
+</div>
+<div id="plus-menu-overlay" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px)">
+  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';document.getElementById('file-chat').click()"><span>📷 Kirim Foto</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';kl()"><span>📍 Kirim Lokasi GPS</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';tutupChat()" style="color:#fca5a5"><span>← Kembali ke Chat</span></div>
+  </div>
+</div>
+<script src="https://unpkg.com">
+async function loadFollows(){
+  try{
+    FOLLOWS_MAP = await fetch("/api/follows").then(r=>r.json());
+    if(VIEW_U && document.getElementById("profile-modal").style.display === "flex") renderProfilModal(VIEW_U);
+  }catch(e){}
+}
+
+function getStatusFollow(t){
+  let a = !!FOLLOWS_MAP[U+"->"+t], b = !!FOLLOWS_MAP[t+"->"+U];
+  if(a && b) return {label:"Saling Mengikuti", isF:true, sub:"Berteman (Mutual)"};
+  if(a) return {label:"Mengikuti", isF:true, sub:"Kamu mengikuti @"+t};
+  if(b) return {label:"Follback", isF:false, sub:"Mengikuti kamu"};
+  return {label:"Follow", isF:false, sub:"Pengguna GlintChat"};
+}
+
+function bukaProfil(t){
+  if(!t) return;
+  VIEW_U = t;
+  renderProfilModal(t);
+  document.getElementById("profile-modal").style.display = "flex";
+}
+
+function renderProfilModal(t){
+  document.getElementById("pm-name").innerText = "@" + t;
+  renderAv(document.getElementById("pm-av"), t, USERS_MAP[t]);
+  let f1 = 0, f2 = 0;
+  Object.keys(FOLLOWS_MAP).forEach(k => {
+    let p = k.split("->");
+    if(p[1] === t) f1++;
+    if(p[0] === t) f2++;
+  });
+  document.getElementById("pm-followers").innerText = f1;
+  document.getElementById("pm-following").innerText = f2;
+  let st = getStatusFollow(t);
+  document.getElementById("pm-rel-badge").innerText = st.sub;
+  let btn = document.getElementById("pm-follow-btn");
+  btn.innerText = st.label;
+  btn.style.background = st.isF ? "rgba(255,255,255,.15)" : "linear-gradient(135deg,#2563eb,#3b82f6)";
+}
+
+async function klikFollowProfil(){
+  if(!VIEW_U) return;
+  let k = U + "->" + VIEW_U;
+  FOLLOWS_MAP[k] = !FOLLOWS_MAP[k];
+  renderProfilModal(VIEW_U);
+  await fetch("/api/toggle_follow", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({me:U, target:VIEW_U})});
+  loadFollows();
+}
+
+async function postStatusTeks(){
+  let i = document.getElementById("inp-status"), x = i.value.trim();
+  if(!x) return;
+  i.value = "";
+  await fetch("/api/status", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U, tipe:"teks", konten:x})});
+  muatStatus();
+}
+
+function uploadStatusFoto(e){
+  let f = e.target.files[0]; if(!f) return;
+  kompresGambar(f, 650, async d => {
+    await fetch("/api/status", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U, tipe:"foto", konten:d})});
+    muatStatus();
+  });
+}
+
+function tutupStory(){ ACTIVE_STORY_ID = ""; document.getElementById("story-modal").style.display = "none"; }
+function bukaStory(id){ ACTIVE_STORY_ID = id; renderStoryModal(); document.getElementById("story-modal").style.display = "flex"; }
+
+function renderStoryModal(){
+  let st = ALL_STATUS[ACTIVE_STORY_ID]; if(!st) return tutupStory();
+  document.getElementById("story-user").innerText = "@" + st.user;
+  document.getElementById("story-time").innerText = st.waktu;
+  document.getElementById("story-content").innerHTML = st.tipe==="foto" ? '<img src="'+st.konten+'" style="max-width:100%;max-height:58vh;border-radius:20px">' : st.konten;
+  document.getElementById("story-del-btn").style.display = st.user===U ? "flex" : "none";
+  let lk = st.likes || {}, il = !!lk[U], lc = Object.values(lk).filter(Boolean).length;
+  let lb = document.getElementById("story-like-btn");
+  lb.innerHTML = il ? "❤️" : "🤍";
+  lb.style.background = il ? "rgba(239,68,68,.28)" : "rgba(255,255,255,.12)";
+  let cb = document.getElementById("story-comments-box");
+  cb.innerHTML = lc > 0 ? '<div style="font-size:11px;color:#fca5a5;padding:2px 8px">❤️ Disukai '+lc+' orang</div>' : "";
+  Object.values(st.comments || {}).forEach(c => {
+    cb.innerHTML += '<div style="background:rgba(255,255,255,.12);padding:7px 12px;border-radius:16px;font-size:12px;align-self:flex-start"><span style="color:#60a5fa">@'+c.user+':</span> '+c.teks+'</div>';
+  });
+}
+
+async function hapusStoryAktif(){
+  if(!ACTIVE_STORY_ID) return;
+  let id = ACTIVE_STORY_ID; delete ALL_STATUS[id]; tutupStory();
+  await fetch("/api/status/"+id, {method:"DELETE"}); muatStatus();
+}
+
+async function toggleLikeStory(){
+  if(!ACTIVE_STORY_ID || !ALL_STATUS[ACTIVE_STORY_ID]) return;
+  let st = ALL_STATUS[ACTIVE_STORY_ID]; st.likes = st.likes || {}; st.likes[U] = !st.likes[U];
+  renderStoryModal();
+  await fetch("/api/status/"+ACTIVE_STORY_ID+"/like", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U})});
+}
+
+async function kirimKomenStory(){
+  let i = document.getElementById("story-reply-inp"), x = i.value.trim();
+  if(!x || !ACTIVE_STORY_ID) return;
+  i.value = "";
+  let st = ALL_STATUS[ACTIVE_STORY_ID]; st.comments = st.comments || {}; st.comments[Date.now()] = {user:U, teks:x};
+  renderStoryModal();
+  await fetch("/api/status/"+ACTIVE_STORY_ID+"/comment", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U, teks:x})});
+}
+
+async function muatStatus(){
+  try{
+    ALL_STATUS = await fetch("/api/status").then(r=>r.json());
+    if(ACTIVE_STORY_ID && document.getElementById("story-modal").style.display === "flex") renderStoryModal();
+    let box = document.getElementById("status-list"); if(!box) return;
+    let it = Object.values(ALL_STATUS).reverse();
+    box.innerHTML = it.length ? "" : "<div style='font-size:13px;opacity:.5;padding:8px'>Belum ada status terbaru.</div>";
+    it.forEach(st => {
+      let av = USERS_MAP[st.user] ? '<img src="'+USERS_MAP[st.user]+'">' : st.user.charAt(0).toUpperCase();
+      let lc = st.likes ? Object.values(st.likes).filter(Boolean).length : 0;
+      let kc = st.comments ? Object.keys(st.comments).length : 0;
+      let c = document.createElement("div"); c.className = "crd";
+      c.style.cssText = "padding:14px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";
+      c.innerHTML = '<div style="padding:2px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#a855f7)"><div class="av" style="width:44px;height:44px;font-size:18px;border:2px solid #080a0f">'+av+'</div></div><div style="flex:1;overflow:hidden"><div style="font-size:15px">@'+st.user+'</div><div style="font-size:12px;opacity:.65">'+(st.tipe==="foto"?"📷 Foto":"💬 "+st.konten)+'</div><div style="font-size:10px;opacity:.55">❤️ '+lc+' • 💬 '+kc+'</div></div><div style="font-size:11px;opacity:.55">'+st.waktu+'</div>';
+      c.onclick = () => bukaStory(st.id);
+      box.appendChild(c);
+    });
+  }catch(e){}
+}
+
+
+function initPeer(){
+  if(!U || MY_PEER) return;
+  try{
+    MY_PEER = new Peer("glint_" + U);
+    MY_PEER.on("call", async inc => {
+      let iv = ACTIVE_CALL && ACTIVE_CALL.mode === "video";
+      if(!LOCAL_STREAM){
+        LOCAL_STREAM = await navigator.mediaDevices.getUserMedia({video:iv, audio:true});
+        if(iv){ let lv = document.getElementById("local-video"); lv.srcObject = LOCAL_STREAM; lv.style.display = "block"; }
+      }
+      inc.answer(LOCAL_STREAM); CUR_VC = inc;
+      inc.on("stream", rs => {
+        let rv = document.getElementById("remote-video"); rv.srcObject = rs;
+        if(rs.getVideoTracks().length > 0){ rv.style.display = "block"; document.getElementById("call-av").style.display = "none"; }
+      });
+    });
+  }catch(e){}
+}
+
+async function prepMedia(m){
+  let iv = m === "video";
+  document.getElementById("btn-toggle-cam").style.display = iv ? "block" : "none";
+  document.getElementById("call-av").style.display = "flex";
+  document.getElementById("remote-video").style.display = "none";
+  document.getElementById("local-video").style.display = "none";
+  MIC_ON = true; CAM_ON = true;
+  try{
+    LOCAL_STREAM = await navigator.mediaDevices.getUserMedia({video:iv, audio:true});
+    if(iv){ let lv = document.getElementById("local-video"); lv.srcObject = LOCAL_STREAM; lv.style.display = "block"; }
+  }catch(e){ alert("Aktifkan izin Kamera & Mikrofon di browser!"); }
+}
+
+function stopMedia(){
+  if(CUR_VC){ try{CUR_VC.close();}catch(e){} CUR_VC = null; }
+  if(LOCAL_STREAM){ LOCAL_STREAM.getTracks().forEach(t=>t.stop()); LOCAL_STREAM = null; }
+}
+
+function toggleMic(){
+  if(!LOCAL_STREAM) return;
+  MIC_ON = !MIC_ON; LOCAL_STREAM.getAudioTracks().forEach(t=>t.enabled=MIC_ON);
+  document.getElementById("btn-mute-mic").style.background = MIC_ON ? "rgba(255,255,255,.15)" : "#ef4444";
+}
+
+function toggleCam(){
+  if(!LOCAL_STREAM) return;
+  CAM_ON = !CAM_ON; LOCAL_STREAM.getVideoTracks().forEach(t=>t.enabled=CAM_ON);
+  document.getElementById("btn-toggle-cam").style.background = CAM_ON ? "rgba(255,255,255,.15)" : "#ef4444";
+}
+
+async function mulaiPanggilan(t, m="voice"){
+  if(!t) return;
+  initPeer(); await prepMedia(m);
+  let r = await fetch("/api/call", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({caller:U, callee:t, mode:m, status:"ringing"})}).then(r=>r.json());
+  ACTIVE_CALL = r.call;
+  showCall(t, m==="video" ? "Video Call..." : "Memanggil...", false);
+}
+
+function showCall(p, st, inc){
+  document.getElementById("call-peer-name").innerText = "@" + p;
+  document.getElementById("call-status-label").innerText = st;
+  renderAv(document.getElementById("call-av"), p, USERS_MAP[p]);
+  let b = document.getElementById("btn-answer-call");
+  b.style.display = inc ? "flex" : "none"; b.style.alignItems = "center"; b.style.justifyContent = "center";
+  document.getElementById("call-screen").style.display = "flex";
+}
+
+async function terimaPanggilan(){
+  if(!ACTIVE_CALL) return;
+  initPeer(); await prepMedia(ACTIVE_CALL.mode || "voice");
+  ACTIVE_CALL.status = "accepted";
+  document.getElementById("btn-answer-call").style.display = "none";
+  document.getElementById("call-status-label").innerText = "Terhubung";
+  startTimer();
+  if(MY_PEER && LOCAL_STREAM){
+    let c = MY_PEER.call("glint_" + ACTIVE_CALL.caller, LOCAL_STREAM); CUR_VC = c;
+    c.on("stream", rs => {
+      let rv = document.getElementById("remote-video"); rv.srcObject = rs;
+      if(rs.getVideoTracks().length > 0){ rv.style.display = "block"; document.getElementById("call-av").style.display = "none"; }
+    });
+  }
+  await fetch("/api/call", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:ACTIVE_CALL.id, status:"accepted"})});
+}
+
+async function akhiriPanggilan(){
+  stopMedia();
+  if(ACTIVE_CALL){
+    let id = ACTIVE_CALL.id; ACTIVE_CALL = null; clearInterval(CALL_INT);
+    document.getElementById("call-screen").style.display = "none";
+    await fetch("/api/call", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:id, status:"ended"})});
+    pantauCall();
+  } else document.getElementById("call-screen").style.display = "none";
+}
+
+function startTimer(){
+  clearInterval(CALL_INT); CALL_SEC = 0;
+  CALL_INT = setInterval(()=>{
+    CALL_SEC++;
+    document.getElementById("call-timer").innerText = String(Math.floor(CALL_SEC/60)).padStart(2,"0") + ":" + String(CALL_SEC%60).padStart(2,"0");
+  }, 1000);
+}
+
+async function pantauCall(){
+  if(!U) return;
+  initPeer();
+  try{
+    let d = await fetch("/api/call").then(r=>r.json()), l = Object.values(d).reverse();
+    let qb = document.getElementById("quick-call-users"), hb = document.getElementById("call-history-list");
+    if(qb){
+      qb.innerHTML = "";
+      Object.keys(USERS_MAP).filter(u=>u && u!==U).forEach(u => {
+        let av = USERS_MAP[u] ? '<img src="'+USERS_MAP[u]+'">' : u.charAt(0).toUpperCase();
+        let b = document.createElement("div");
+        b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:60px";
+        b.innerHTML = '<div class="av" style="width:44px;height:44px;font-size:16px">'+av+'</div><span style="font-size:11px">@'+u+'</span>';
+        b.onclick = () => mulaiPanggilan(u, "video");
+        qb.appendChild(b);
+      });
+    }
+    if(hb){
+      let mc = l.filter(c => c.caller===U || c.callee===U);
+      hb.innerHTML = mc.length ? "" : "<div style='font-size:13px;opacity:.5;padding:8px'>Belum ada riwayat panggilan.</div>";
+      mc.forEach(c => {
+        let out = c.caller===U, pr = out ? c.callee : c.caller;
+        let av = USERS_MAP[pr] ? '<img src="'+USERS_MAP[pr]+'">' : pr.charAt(0).toUpperCase();
+        let r = document.createElement("div"); r.className = "crd";
+        r.style.cssText = "padding:12px 16px;margin-bottom:0;display:flex;align-items:center;gap:12px";
+        r.innerHTML = '<div class="av" style="width:42px;height:42px;font-size:16px">'+av+'</div><div style="flex:1"><div style="font-size:15px">@'+pr+'</div><div style="font-size:11px;opacity:.65">'+(c.mode==="video"?"📹 Video":"📞 Suara")+' • '+(out?"Keluar":"Masuk")+' • '+c.waktu+'</div></div><button onclick="mulaiPanggilan(''+pr+'','video')" style="background:rgba(255,255,255,.12);border:none;color:#60a5fa;width:36px;height:36px;border-radius:50%;font-size:15px">📹</button>';
+        let r = document.createElement("div"); r.className = "crd"; r.style.cssText = "padding:12px 16px;margin-bottom:0;display:flex;align-items:center;gap:12px"; r.innerHTML = `<div class="av" style="width:42px;height:42px;font-size:16px">${av}</div><div style="flex:1"><div style="font-size:15px">@${pr}</div><div style="font-size:11px;opacity:.65">${c.mode==="video"?"📹 Video":"📞 Suara"} • ${out?"Keluar":"Masuk"} • ${c.waktu}</div></div><button data-pr="${pr}" onclick="mulaiPanggilan(this.dataset.pr,'video')" style="background:rgba(255,255,255,.12);border:none;color:#60a5fa;width:36px;height:36px;border-radius:50%;font-size:15px">📹</button>`; hb.appendChild(r);
+      });
+    }
+    let lt = l[0];
+    if(lt && (Date.now()/1000 - lt.ts < 45)){
+      if(lt.callee === U && lt.status === "ringing" && (!ACTIVE_CALL || ACTIVE_CALL.id !== lt.id)){
+        ACTIVE_CALL = lt;
+        showCall(lt.caller, lt.mode==="video" ? "Video Call Masuk..." : "Panggilan Masuk...", true);
+      } else if(ACTIVE_CALL && ACTIVE_CALL.id === lt.id){
+        if(lt.status === "accepted" && document.getElementById("call-status-label").innerText !== "Terhubung"){
+          document.getElementById("call-status-label").innerText = "Terhubung"; startTimer();
+        } else if(lt.status === "ended"){
+          stopMedia(); ACTIVE_CALL = null; clearInterval(CALL_INT);
+          document.getElementById("call-screen").style.display = "none";
+        }
+      }
+    }
+  }catch(e){}
+}
+
+setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
+
+</script>
+</head>
+<body>
+<div class="bg" id="app-bg"></div><div id="bg-overlay"></div>
+<div id="login"><div class="lbox"><h2 style="font-size:22px;margin-bottom:8px">GlintChat</h2><p style="font-size:13px;opacity:.7;margin-bottom:18px;font-weight:600">Masukkan username unik.</p><input id="iu" class="inp" placeholder="Contoh: melisa24" style="text-align:center"><button class="btn" onclick="su()">Masuk</button></div></div>
+
+<!-- iOS FLOATING GLASS NOTIFICATION BANNER -->
+<div id="ios-notif-banner" onclick="klikNotifBanner()" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,8px) + 10px);left:50%;transform:translate3d(-50%,-130%,0);width:92%;max-width:410px;z-index:100000;background:rgba(22,24,30,0.88);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);border:1px solid rgba(255,255,255,0.28);border-radius:26px;padding:11px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 16px 38px rgba(0,0,0,0.8);align-items:center;gap:12px;cursor:pointer;transition:transform 0.42s cubic-bezier(0.22,1,0.36,1)">
+  <div id="notif-av" class="av" style="width:40px;height:40px;font-size:16px">G</div>
+  <div style="flex:1;overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span id="notif-title" style="font-size:14px;font-weight:800;color:#fff">@user</span>
+      <span style="font-size:10px;opacity:.6;font-weight:600">sekarang</span>
+    </div>
+    <div id="notif-body" style="font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">Pesan baru</div>
+  </div>
+</div>
+<div class="hdr" id="main-hdr">
+  <h1 id="ht">Beranda</h1>
+  <div class="bdg"><div class="av" id="hdr-av" style="width:24px;height:24px;font-size:12px">U</div><span id="bu">@user</span></div>
+</div>
+
+<div id="p-beranda" class="pg act">
+  <div class="crd" style="display:flex;align-items:center;gap:14px">
+    <div class="av" id="home-av" style="width:48px;height:48px;font-size:20px">U</div>
+    <div><h3 style="font-size:17px">Halo, <span id="hu">@user</span></h3><p id="home-bio" style="font-size:12px;opacity:.75;margin-top:4px;font-weight:600">Available on GlintChat</p></div>
+  </div>
+  <div class="crd"><h4 style="font-size:14px;opacity:.85;margin-bottom:8px">Obrolan Terbaru</h4><div id="rl" style="font-size:13px;opacity:.6">Belum ada riwayat chat.</div></div>
+</div>
+
+<div id="p-chat" class="pg" style="padding-bottom:14px">
+  <div id="list-view" style="display:flex;flex-direction:column;flex:1">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input id="tu" type="search" name="glint_find_user_99" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');loadU();cariUser()" placeholder="Cari username teman..." oninput="cariUser()" onkeyup="cariUser()" class="inp" style="flex:1">
+      <button onclick="bukaDariSearch()" class="rbtn" style="background:rgba(255,255,255,0.14);box-shadow:inset 0 1px 0.8px rgba(255,255,255,0.55)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><line x1="20.5" y1="20.5" x2="16.3" y2="16.3"></line></svg></button>
+    </div>
+    <div id="slist" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+    <h4 style="font-size:13px;opacity:.7;margin:14px 4px 8px">Daftar Chat</h4>
+    <div id="threads" style="display:flex;flex-direction:column;gap:8px;padding-bottom:90px"></div>
+  </div>
+  <div id="room-view" style="display:none;flex-direction:column;flex:1;height:100%">
+    <div id="room-header" class="crd" style="position:sticky;top:0;z-index:50;padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border-radius:28px;flex-shrink:0;cursor:pointer">
+      <div class="av" id="room-av" style="width:38px;height:38px;font-size:16px;flex-shrink:0">T</div>
+      <div style="flex:1;min-width:0;overflow:hidden">
+        <div id="room-name" style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@teman</div>
+        <div id="room-sub" style="font-size:11px;color:rgba(255,255,255,0.65);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Memuat status...</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button onclick="event.stopPropagation();mulaiPanggilan(AC,'voice')" class="rbtn" style="width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;background:rgba(255,255,255,0.10)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
+        <button onclick="event.stopPropagation();mulaiPanggilan(AC,'video')" class="rbtn" style="width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;background:rgba(255,255,255,0.10)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="3" ry="3"></rect></svg></button>
+        <button id="btn-room-dots" onclick="event.stopPropagation();toggleRoomMenu()" class="rbtn" style="width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;background:rgba(255,255,255,0.10)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5" fill="#fff"/><circle cx="12" cy="12" r="1.5" fill="#fff"/><circle cx="12" cy="19" r="1.5" fill="#fff"/></svg></button>
+      </div>
+    </div>
+    <div id="in-chat-search" style="display:none;align-items:center;gap:8px;background:rgba(24,26,32,0.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.22);border-radius:22px;padding:4px 12px;margin-bottom:8px">
+      <input id="inp-in-chat-q" placeholder="Cari kata dalam obrolan..." oninput="filterPesanLokal()" style="flex:1;height:34px;background:transparent;border:none;color:#fff;outline:none;font-size:13.5px">
+      <button onclick="tutupCariChat()" style="background:none;border:none;color:#fff;font-size:14px;cursor:pointer">✕</button>
+    </div>
+    <div id="cbox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 0"></div>
+    <!-- TOMBOL KEMBALI DIPINDAHKAN KE POJOK KIRI BAWAH AGAR NYAMAN DIJANGKAU JEMPOL -->
+    <div id="reply-preview" style="display:none;background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);padding:8px 14px;border-radius:18px;margin-top:6px;font-size:12px;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,0.2);border-left:3.5px solid var(--accent-color, #0A84FF)">
+      <div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span style="opacity:.65">Membalas: </span><span id="reply-text"></span></div>
+      <button onclick="batalReply()" style="background:none;border:none;color:#fff;font-size:14px;margin-left:8px;cursor:pointer">✕</button>
+    </div>
+    <div class="cbar" style="background:transparent !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;padding:2px 0 !important;gap:6px !important;width:100% !important">
+      <button class="rbtn" onclick="togglePlusMenu()" title="Menu" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+      <div class="glass-pill-input" style="flex:1;min-width:0;height:40px;display:flex;align-items:center;border-radius:22px;padding:0 10px 0 14px">
+        <input id="ip" placeholder="Ketik pesan" oninput="cekInputChat();laporKetik()" style="flex:1;min-width:0;width:100%;background:transparent;border:none;color:#fff;outline:none;font-size:14.5px;font-weight:600">
+        <span onclick="sisipEmojiCepat()" style="display:flex;align-items:center;cursor:pointer;margin-left:6px;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg></span>
+      </div>
+      <input type="file" id="file-chat" accept="image/*" style="display:none" onchange="kirimFoto(event)">
+      <button id="btn-cam" class="rbtn" onclick="document.getElementById('file-chat').click()" title="Kamera" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+      <button id="btn-vn" class="rbtn glass-emerald-btn" onclick="mulaiRekamVN()" title="Voice Note" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
+      <button id="btn-send" class="rbtn glass-emerald-btn" onclick="kt()" title="Kirim" style="display:none;width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+    </div>
+    <div id="vn-recording-bar" class="cbar" style="display:none;background:transparent !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;padding:2px 0 !important;gap:6px !important;width:100% !important">
+      <button class="rbtn" onclick="batalRekamVN()" title="Batal" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0;background:rgba(239,68,68,0.22) !important;border-color:rgba(248,113,113,0.45) !important"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <div class="glass-pill-input" style="flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:space-between;border-radius:22px;padding:0 14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:pulseRec 1s infinite"></span>
+          <span id="vn-timer" style="font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums">00:00</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;opacity:.75">
+          <span style="width:2.5px;height:8px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:14px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:10px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:16px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:9px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:13px;background:#fff;border-radius:2px"></span>
+          <span style="width:2.5px;height:7px;background:#fff;border-radius:2px"></span>
+        </div>
+        <span style="font-size:11.5px;opacity:.65;font-weight:600">Merekam</span>
+      </div>
+      <button class="rbtn glass-emerald-btn" onclick="kirimRekamVN()" title="Kirim VN" style="display:flex;width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+    </div>
+  </div>
+</div>
+
+<div id="p-telepon" class="pg">
+  <div class="crd">
+    <h3 style="margin-bottom:8px">Panggilan Cepat</h3>
+    <div id="quick-call-users" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div>
+  </div>
+  <h4 style="font-size:13px;opacity:.7;margin:6px 4px 10px">Riwayat Panggilan</h4>
+  <div id="call-history-list" style="display:flex;flex-direction:column;gap:8px;padding-bottom:90px"></div>
+</div>
+<div id="call-screen" style="display:none;position:fixed;inset:0;z-index:1000;background:#06080c;flex-direction:column;align-items:center;justify-content:space-between;padding:45px 20px 35px;text-align:center">
+<video id="remote-video" autoplay playsinline style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"></video>
+<video id="local-video" autoplay muted playsinline style="display:none;position:absolute;top:20px;right:16px;width:100px;height:140px;object-fit:cover;border-radius:18px;border:1.5px solid rgba(255,255,255,.5);z-index:5;transform:scaleX(-1)"></video>
+<div style="position:relative;z-index:4;background:rgba(15,18,25,.5);backdrop-filter:blur(12px);padding:14px 24px;border-radius:26px">
+<div id="call-status-label" style="font-size:12px;color:#4ade80;margin-bottom:8px">Memanggil...</div>
+<div class="av" id="call-av" style="width:80px;height:80px;font-size:32px;margin:0 auto 10px">T</div>
+<h2 id="call-peer-name" style="font-size:20px">@teman</h2>
+<div id="call-timer" style="font-size:13px;opacity:.7;margin-top:4px">GlintChat Call</div></div>
+<div style="position:relative;z-index:5;display:flex;gap:16px;background:rgba(18,20,28,.8);padding:12px 20px;border-radius:50px">
+<button id="btn-mute-mic" onclick="toggleMic()" style="width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:18px" style="width:50px;height:50px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
+<button id="btn-toggle-cam" onclick="toggleCam()" style="display:none;width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:18px" style="display:none;width:50px;height:50px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+<button id="btn-answer-call" onclick="terimaPanggilan()" style="display:none;width:54px;height:54px;border-radius:50%;border:none;background:#22c55e;color:#fff;font-size:22px" style="display:none;width:56px;height:56px;border-radius:50%;border:none;background:#30D158;color:#fff;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></button>
+<button onclick="akhiriPanggilan()" style="width:54px;height:54px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:20px">✕</button>
+</div></div>
+<div id="p-status" class="pg">
+  <div class="crd">
+    <h3 style="margin-bottom:10px">Buat Status Baru</h3>
+    <div style="display:flex;gap:8px">
+      <input id="inp-status" class="inp" placeholder="Tulis cerita hari ini...">
+      <input type="file" id="file-status" accept="image/*" style="display:none" onchange="uploadStatusFoto(event)">
+      <button class="rbtn" onclick="document.getElementById('file-status').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+      <button class="rbtn" onclick="postStatusTeks()" style="background:#0A84FF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+    </div>
+  </div>
+  <h4 style="font-size:13px;opacity:.7;margin:6px 4px 10px">Pembaruan Terbaru (24 Jam)</h4>
+  <div id="status-list" style="display:flex;flex-direction:column;gap:10px;padding-bottom:90px"></div>
+</div>
+<div id="story-modal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(5,7,12,.96);backdrop-filter:blur(28px);flex-direction:column;justify-content:space-between;padding:18px 16px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="tutupStory()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px">✕</button>
+      <div><div id="story-user" style="font-size:16px;font-weight:800">@user</div><div id="story-time" style="font-size:11px;opacity:.6">12:00</div></div>
+    </div>
+    <button id="story-del-btn" onclick="hapusStoryAktif()" style="display:none;background:rgba(255,255,255,.14);border:none;color:#fff;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+  </div>
+  <div id="story-content" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:800;padding:16px"></div>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:460px;width:100%;margin:0 auto">
+    <div id="story-comments-box" style="max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+    <div style="display:flex;align-items:center;gap:8px;background:rgba(25,28,36,.82);border-radius:50px;padding:6px 8px 6px 16px;box-shadow:inset 0 1.2px .8px rgba(255,255,255,.5)">
+      <input id="story-reply-inp" placeholder="Balas status..." style="flex:1;background:transparent;border:none;color:#fff;outline:none;font-size:14px;font-weight:700" onkeypress="if(event.key==='Enter')kirimKomenStory()">
+      <button onclick="kirimKomenStory()" style="background:#0A84FF;border:none;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+      <button id="story-like-btn" onclick="toggleLikeStory()" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:19px" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+    </div>
+  </div>
+</div>
+<div id="p-pengaturan" class="pg">
+  <div class="crd" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div class="av" id="set-av" style="width:84px;height:84px;font-size:34px;margin-bottom:12px">U</div>
+    <h3 id="su2" style="font-size:18px">@user</h3>
+    <div style="width:100%;margin-top:14px;text-align:left">
+      <div style="font-size:11px;opacity:.6;margin:0 0 6px 8px">BIO PROFIL</div>
+      <div style="display:flex;gap:8px">
+        <input id="inp-bio" class="inp" placeholder="Tulis bio singkat..." maxlength="100" style="height:42px;font-size:13px">
+        <button onclick="simpanBio()" class="rbtn" style="width:42px;height:42px;background:var(--accent-color, #0A84FF)">✓</button>
+      </div>
+    </div>
+    <div style="width:100%;margin-top:16px;text-align:left">
+      <div style="font-size:11px;opacity:.6;margin:0 0 8px 8px">TEMA AKSEN LIQUID GLASS</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,.05);border-radius:22px;border:1px solid rgba(255,255,255,.14)">
+        <button onclick="pilihTema('blue')" title="Ocean Blue" style="width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#0A84FF,#2563eb);cursor:pointer"></button>
+        <button onclick="pilihTema('emerald')" title="Emerald Mint" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#10b981,#059669);cursor:pointer"></button>
+        <button onclick="pilihTema('purple')" title="Amethyst Purple" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#a855f7,#7c3aed);cursor:pointer"></button>
+        <button onclick="pilihTema('rose')" title="Sunset Rose" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#f43f5e,#e11d48);cursor:pointer"></button>
+        <button onclick="pilihTema('clear')" title="Pure Crystal" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,.12));cursor:pointer"></button>
+      </div>
+    </div>
+    <input type="file" id="file-av" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+    <button class="btn" onclick="document.getElementById('file-av').click()">Ubah Foto Profil</button>
+    <button class="btn" onclick="hapusAvatar()" style="background:rgba(255,255,255,.08);margin-top:8px;font-size:13px">Hapus Foto (Gunakan Huruf)</button>
+    <input type="file" id="file-wp" accept="image/*" style="display:none" onchange="gantiWallpaper(event)">
+    <button class="btn" onclick="document.getElementById('file-wp').click()" style="margin-top:10px">Pilih Custom Wallpaper</button>
+    <button class="btn" onclick="hapusWallpaper()" style="background:rgba(255,255,255,.08);margin-top:8px;font-size:13px">Reset Wallpaper (Hitam Polos)</button>
+    <button class="btn" onclick="gu()" style="background:rgba(239,68,68,.35);margin-top:16px">Ganti Username</button>
+  </div>
+</div>
+
+<div class="dock" id="main-dock"><div class="pill"><div class="pill-slider" id="pill-slider"></div>
+  <div class="tab act" onclick="bt('beranda',this)"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg><span>Beranda</span></div>
+  <div class="tab" onclick="bt('chat',this)"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Chat</span></div>
+  <div class="tab" onclick="bt('telepon',this)"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Telepon</span></div>
+  <div class="tab" onclick="bt('status',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Status</span></div>
+  <div class="tab" onclick="bt('pengaturan',this)"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Setelan</span></div>
+</div><div class="cbtn" id="dock-right-btn" onclick="aksiTombolKanan()"><svg id="dock-right-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></div></div>
+
+<div id="profile-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,7,12,.88);backdrop-filter:blur(26px);align-items:center;justify-content:center;padding:20px">
+  <div class="lbox" style="max-width:340px;position:relative">
+    <button onclick="document.getElementById('profile-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px">✕</button>
+    <div class="av" id="pm-av" style="width:86px;height:86px;font-size:36px;margin:0 auto 12px">U</div>
+    <h3 id="pm-name" style="font-size:20px;font-weight:800">@user</h3>
+    <div id="pm-bio" style="font-size:13px;opacity:.85;margin-top:6px;font-weight:600;padding:0 10px">Available on GlintChat</div><div id="pm-rel-badge" style="font-size:11px;opacity:.55;margin-top:4px;font-weight:600">Pengguna GlintChat</div>
+    <div style="display:flex;justify-content:center;gap:24px;margin:16px 0;padding:12px;background:rgba(255,255,255,.06);border-radius:20px">
+      <div><div id="pm-followers" style="font-size:18px;font-weight:800">0</div><div style="font-size:11px;opacity:.6">Pengikut</div></div>
+      <div style="width:1px;background:rgba(255,255,255,.15)"></div>
+      <div><div id="pm-following" style="font-size:18px;font-weight:800">0</div><div style="font-size:11px;opacity:.6">Mengikuti</div></div>
+    </div>
+    <button id="pm-follow-btn" class="btn" onclick="klikFollowProfil()" style="margin-top:4px">Follow</button>
+    <button class="btn" onclick="document.getElementById('profile-modal').style.display='none';document.getElementById('file-wp').click()" style="background:rgba(255,255,255,.12);margin-top:8px">Ubah Wallpaper Chat</button>
+    <button class="btn" onclick="document.getElementById('profile-modal').style.display='none';bukaChat(VIEW_U)" style="background:rgba(255,255,255,.08);margin-top:8px">Kirim Pesan</button>
+  </div>
+</div>
+
+<div id="friends-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(5,7,12,.88);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
+  <div class="hdr" style="margin:0 0 14px 0"><h2 style="font-size:18px">Daftar Teman</h2><button onclick="document.getElementById('friends-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
+  <div id="friends-modal-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+</div>
+
+
+<div id="ios-context-overlay" onclick="tutupContextMenu()">
+  <!-- Pil Reaksi Emoji Mengambang di Atas Pesan -->
+  <div onclick="event.stopPropagation()" style="background:rgba(28,30,38,0.88);backdrop-filter:blur(34px);border:1px solid rgba(255,255,255,0.32);box-shadow:inset 0 1.2px 0.8px rgba(255,255,255,0.6),0 14px 35px rgba(0,0,0,0.75);padding:10px 18px;border-radius:50px;display:flex;align-items:center;gap:14px;font-size:26px;animation:iosModalZoom 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards">
+    <span class="em-opt" data-em="❤️" style="cursor:pointer;transition:transform .2s">❤️</span>
+    <span class="em-opt" data-em="😂" style="cursor:pointer;transition:transform .2s">😂</span>
+    <span class="em-opt" data-em="😮" style="cursor:pointer;transition:transform .2s">😮</span>
+    <span class="em-opt" data-em="😢" style="cursor:pointer;transition:transform .2s">😢</span>
+    <span class="em-opt" data-em="👍" style="cursor:pointer;transition:transform .2s">👍</span>
+  </div>
+
+  <!-- Pratinjau Gelembung Pesan yang Ditekan Lama -->
+  <div id="ctx-msg-preview" onclick="event.stopPropagation()" style="max-width:82%;padding:12px 16px;border-radius:22px;font-size:15px;line-height:1.4;background:rgba(34,37,48,0.92);border:1px solid rgba(255,255,255,0.28);box-shadow:0 18px 45px rgba(0,0,0,0.8);color:#fff;word-wrap:break-word;animation:iosModalZoom 0.26s cubic-bezier(0.32,0.72,0,1) forwards"></div>
+
+  <!-- Menu Aksi Kaca iOS di Bawah Pesan -->
+  <div onclick="event.stopPropagation()" style="width:210px;background:rgba(28,30,38,0.88);backdrop-filter:blur(34px);border:1px solid rgba(255,255,255,0.25);border-radius:20px;overflow:hidden;box-shadow:0 14px 35px rgba(0,0,0,0.75);animation:iosModalZoom 0.3s cubic-bezier(0.32,0.72,0,1) forwards">
+    <div id="ctx-btn-reply" style="padding:13px 18px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);cursor:pointer"><span>Balas</span><span>↩</span></div>
+    <div id="ctx-btn-copy" style="padding:13px 18px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);cursor:pointer"><span>Salin Teks</span><span>❐</span></div>
+    <div id="ctx-btn-delete" style="padding:13px 18px;font-size:14px;font-weight:800;color:#ff453a;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Hapus</span><span>🗑️</span></div>
+  </div>
+</div>
+<div id="room-menu-overlay" onclick="tutupRoomMenu()">
+  <div id="room-menu-card" onclick="event.stopPropagation()">
+    <!-- Halaman Menu 1 -->
+    <div id="rm-page-1">
+      <div class="rm-item" onclick="aksiMenuChat('kontak')"><span>Lihat kontak</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('cari')"><span>Cari</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('media')"><span>Media &amp; foto</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('mute')"><span id="rm-mute-lbl">Senyapkan notifikasi</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('temp')"><span id="rm-temp-lbl">Pesan sementara</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('tema')"><span>Tema obrolan</span></div>
+      <div class="rm-item" onclick="bukaSubMenuLainnya()"><span>Lainnya</span><span style="opacity:.7">▶</span></div>
+    </div>
+    <!-- Halaman Menu 2 (Submenu Lainnya) -->
+    <div id="rm-page-2" style="display:none">
+      <div class="rm-item" onclick="kembaliMenuUtama()" style="background:rgba(255,255,255,0.06)"><span style="opacity:.75">◀ Kembali</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('bersihkan')"><span>Bersihkan obrolan</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('ekspor')"><span>Ekspor obrolan</span></div>
+      <div class="rm-item" onclick="aksiMenuChat('blokir')" style="color:#ff453a"><span id="rm-block-lbl">Blokir</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Galeri Media Obrolan -->
+<div id="media-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.82);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
+  <div class="hdr" style="margin:0 0 14px 0" onclick="event.stopPropagation()"><h2 style="font-size:18px">Media &amp; Foto</h2><button onclick="document.getElementById('media-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
+  <div id="media-grid" onclick="event.stopPropagation()" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start"></div>
+</div>
+<div id="plus-menu-overlay" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px)">
+  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';document.getElementById('file-chat').click()"><span>📷 Kirim Foto</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';kl()"><span>📍 Kirim Lokasi GPS</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';tutupChat()" style="color:#fca5a5"><span>← Kembali ke Chat</span></div>
+  </div>
+</div>
+<script src="static/app.js?v=73"></script>
+</body></html>

@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Standalone APK
 on: [push]
 jobs:
   build:
@@ -11,10 +11,9 @@ jobs:
         with: { distribution: "temurin", java-version: "17" }
       - run: |
           npm install
-          mkdir -p www && echo "<h1>GlintChat</h1>" > www/index.html
-          printf '{"appId":"com.glintchat.app","appName":"GlintChat","webDir":"www","server":{"url":"https://mounting-repeated-planned-ran.trycloudflare.com","cleartext":true}}' > capacitor.config.json
+          rm -rf android
           npx cap add android
-          sed -i 's/<\/manifest>/<uses-permission android:name="android.permission.CAMERA"\/><uses-permission android:name="android.permission.RECORD_AUDIO"\/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"\/><\/manifest>/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<\/manifest>/<uses-permission android:name="android.permission.CAMERA"\/><uses-permission android:name="android.permission.RECORD_AUDIO"\/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"\/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"\/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"\/><\/manifest>/' android/app/src/main/AndroidManifest.xml
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: GlintChat-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: GlintChat-Final-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }
