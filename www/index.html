@@ -1075,6 +1075,77 @@ input::placeholder {
   transform: translate3d(0, -1.5px, 0) scale3d(1.12, 1.12, 1) !important;
 }
 </style>
+<style id="apple-music-glass">
+/* ================= APPLE MUSIC iOS WARM CHARCOAL TRANSLUCENT GLASS ================= */
+
+/* 1. Seluruh Kartu, Header, Pil Navigasi, Tombol Bulat, Input & Menu Kaca */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card, #plus-menu-overlay > div {
+  background: rgba(36, 37, 40, 0.72) !important;
+  background-image: none !important;
+  backdrop-filter: blur(38px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* 2. Bilah Header Ruang Obrolan & Bilah Ketik Bawah */
+#room-header {
+  background: rgba(34, 35, 38, 0.74) !important;
+  background-image: none !important;
+  backdrop-filter: blur(40px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+#room-view .cbar, #room-view #vn-recording-bar {
+  background: rgba(24, 25, 28, 0.72) !important;
+  background-image: none !important;
+  backdrop-filter: blur(38px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(165%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+}
+
+/* 3. Kapsul Seleksi di Dalam Pil Navigasi Bawah */
+.pill-slider, .pill-slider.dragging {
+  background: rgba(255, 255, 255, 0.11) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+/* 4. Input di Dalam Kartu & Garis Pemisah Menu Halus */
+.inp, .crd .inp {
+  background: rgba(255, 255, 255, 0.07) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: none !important;
+}
+
+.rm-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 5. Latar Belakang Modal & Overlay Blur Dalam Seperti Foto Referensi */
+#room-menu-overlay, #plus-menu-overlay, #ios-context-overlay, #profile-modal, #friends-modal, #story-modal, #social-modal, #media-modal, #login {
+  background: rgba(12, 13, 15, 0.58) !important;
+  backdrop-filter: blur(36px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(160%) !important;
+}
+
+/* 6. Pertahankan Warna Aksen pada Tombol Kirim, Tombol VN & Tombol Setelan */
+#btn-vn, .glass-emerald-btn, .accent-setelan-btn {
+  background: var(--accent-glass, rgba(10, 132, 255, 0.28)) !important;
+  border: 1px solid var(--accent-border, rgba(147, 197, 253, 0.35)) !important;
+  box-shadow: none !important;
+}
+#btn-send, #btn-auth-submit, #soc-btn-go, #btn-cam-send {
+  background: var(--accent-color, #0A84FF) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>

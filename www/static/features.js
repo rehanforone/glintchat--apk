@@ -195,3 +195,64 @@ document.addEventListener("click", function(ev){
   }
   requestAnimationFrame(loop3D);
 })();
+
+// ================= REAL-TIME LIVE USER SEARCH (SYNC 2 HP) =================
+(function(){
+  var searchTimer = null;
+
+  window.cariUser = function(){
+    var inp = document.getElementById("tu");
+    var sl = document.getElementById("slist");
+    if(!inp || !sl) return;
+
+    var q = inp.value.trim().replace(/^@+/, "").toLowerCase();
+    if(!q){
+      sl.innerHTML = "";
+      return;
+    }
+
+    // 1. Tampilkan hasil instan dari cache + opsi langsung mulai chat
+    function renderHasilSearch(mapObj){
+      sl.innerHTML = "";
+      var names = Object.keys(mapObj || {}).filter(function(u){
+        return u && u !== U && u.toLowerCase().indexOf(q) !== -1;
+      });
+
+      names.forEach(function(u){
+        var r = document.createElement("div");
+        r.className = "crd";
+        r.style.cssText = "padding:12px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px";
+        var avHtml = mapObj[u] ? ("<img src=\"" + mapObj[u] + "\">") : u.charAt(0).toUpperCase();
+        var bgCol = (typeof getAvBg === "function") ? getAvBg(u) : "var(--accent-color, #0A84FF)";
+        r.innerHTML = "<div class=\"av\" style=\"width:40px;height:40px;font-size:16px;background:" + bgCol + "\">" + avHtml + "</div><div style=\"flex:1\"><div style=\"font-size:15px\">@" + u + "</div><div style=\"font-size:11px;opacity:.6\">Pengguna GlintChat</div></div><span>💬</span>";
+        r.onclick = function(){ inp.value = ""; sl.innerHTML = ""; bukaChat(u); };
+        sl.appendChild(r);
+      });
+
+      // Jika username persis belum muncul di daftar, tetap sediakan tombol langsung chat
+      if(q !== U && names.indexOf(q) === -1){
+        var rn = document.createElement("div");
+        rn.className = "crd";
+        rn.style.cssText = "padding:12px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px";
+        var bgQ = (typeof getAvBg === "function") ? getAvBg(q) : "var(--accent-color, #0A84FF)";
+        rn.innerHTML = "<div class=\"av\" style=\"width:40px;height:40px;font-size:16px;background:" + bgQ + "\">" + q.charAt(0).toUpperCase() + "</div><div style=\"flex:1\"><div style=\"font-size:15px\">Chat dengan @" + q + "</div><div style=\"font-size:11px;opacity:.6\">Ketuk untuk memulai obrolan</div></div><span>➤</span>";
+        rn.onclick = function(){ inp.value = ""; sl.innerHTML = ""; bukaChat(q); };
+        sl.appendChild(rn);
+      }
+    }
+
+    renderHasilSearch(typeof USERS_MAP !== "undefined" ? USERS_MAP : {});
+
+    // 2. Tarik daftar akun terbaru langsung dari Firebase agar akun baru dari HP ke-2 langsung muncul
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(async function(){
+      try{
+        var fresh = await fetch("/api/users?t=" + Date.now()).then(function(r){ return r.json(); });
+        if(fresh && typeof fresh === "object"){
+          if(typeof USERS_MAP !== "undefined") Object.assign(USERS_MAP, fresh);
+          renderHasilSearch(fresh);
+        }
+      }catch(e){}
+    }, 220);
+  };
+})();
