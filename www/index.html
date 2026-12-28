@@ -1484,6 +1484,32 @@ input, textarea {
 </div>
 
 <div id="p-beranda" class="pg act">
+
+  <div id="beranda-widgets-wrap" style="display:flex;flex-direction:column;gap:12px">
+    <div class="crd" style="padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;opacity:.75">Cerita &amp; Status Aktif</span>
+        <span onclick="bt('status', document.querySelectorAll('.pill .tab')[3])" style="font-size:12px;color:var(--accent-color,#0A84FF);cursor:pointer">Lihat Semua ›</span>
+      </div>
+      <div id="home-story-tray" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:2px"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="crd" onclick="bt('chat', document.querySelectorAll('.pill .tab')[1])" style="padding:14px 10px;text-align:center;cursor:pointer">
+        <div id="stat-chats" style="font-size:20px;color:var(--accent-color,#0A84FF)">0</div>
+        <div style="font-size:11px;opacity:.65;margin-top:2px">Obrolan</div>
+      </div>
+      <div class="crd" onclick="bukaDaftarTeman()" style="padding:14px 10px;text-align:center;cursor:pointer">
+        <div id="stat-friends" style="font-size:20px;color:#30D158">0</div>
+        <div style="font-size:11px;opacity:.65;margin-top:2px">Teman</div>
+      </div>
+      <div class="crd" onclick="bt('status', document.querySelectorAll('.pill .tab')[3])" style="padding:14px 10px;text-align:center;cursor:pointer">
+        <div id="stat-stories" style="font-size:20px;color:#BF5AF2">0</div>
+        <div style="font-size:11px;opacity:.65;margin-top:2px">Status 24j</div>
+      </div>
+    </div>
+  </div>
+
   <div class="crd" style="display:flex;align-items:center;gap:14px">
     <div class="av" id="home-av" style="width:48px;height:48px;font-size:20px">U</div>
     <div><h3 style="font-size:17px">Halo, <span id="hu">@user</span></h3><p id="home-bio" style="font-size:12px;opacity:.75;margin-top:4px;font-weight:600">Available on GlintChat</p></div>
