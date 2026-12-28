@@ -668,3 +668,29 @@ document.addEventListener("click", function(ev){
     }).catch(function(){});
   };
 })();
+
+
+// ================= ZERO-BLINK OPTIMISTIC SYNC & NO-CALLOUT =================
+(function(){
+  window.addEventListener("selectstart", function(ev){
+    if(!ev.target.closest("input, textarea")) ev.preventDefault();
+  }, true);
+
+  // Jeda pembaruan ulang HTML selama 2.2 detik setelah kirim pesan agar gelembung instan tidak berkedip
+  var pauseSyncUntil = 0;
+  var origKt2 = window.kt;
+  if(typeof origKt2 === "function"){
+    window.kt = function(){
+      pauseSyncUntil = Date.now() + 2200;
+      return origKt2.apply(this, arguments);
+    };
+  }
+
+  var origMp = window.mp;
+  if(typeof origMp === "function"){
+    window.mp = async function(){
+      if(Date.now() < pauseSyncUntil) return;
+      return origMp.apply(this, arguments);
+    };
+  }
+})();

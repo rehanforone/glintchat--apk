@@ -1423,6 +1423,18 @@ input::placeholder {
   animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
+<style id="native-webview-lock">
+/* ================= MATIKAN SELEKSI TEKS BAWAAN WEBVIEW (NO TERJEMAHKAN / SALIN) ================= */
+body, .bbl, .bbl *, .crd, .hdr, .pill, .tab, .rbtn, .cbtn, .rm-item, #room-header, #room-header * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+input, textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>
