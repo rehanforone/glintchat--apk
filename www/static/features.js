@@ -848,3 +848,26 @@ document.addEventListener("click", function(ev){
   setInterval(segarkanTampilanBerandaDanChat, 2500);
   setTimeout(segarkanTampilanBerandaDanChat, 600);
 })();
+
+
+// ================= JUDUL HEADER BERANDA -> GLINTCHAT (iOS BOLD) =================
+(function(){
+  function setJudulGlintChat(){
+    var h1 = document.querySelector(".hdr h1");
+    var beranda = document.getElementById("p-beranda");
+    if(h1 && beranda && beranda.classList.contains("act")){
+      h1.innerText = "GlintChat";
+      h1.style.fontWeight = "800";
+      h1.style.letterSpacing = "-0.5px";
+    }
+  }
+  setJudulGlintChat();
+  var origBt = window.bt;
+  if(typeof origBt === "function"){
+    window.bt = function(n, el){
+      var res = origBt.apply(this, arguments);
+      if(n === "beranda") setJudulGlintChat();
+      return res;
+    };
+  }
+})();
