@@ -1401,6 +1401,30 @@ input, textarea {
   animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
+<style id="dock-visibility-lock">
+/* ================= KUNCI VISIBILITAS PIL GLASS BAWAH & HEADER ================= */
+.hdr {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+.dock {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateX(-50%) !important;
+  pointer-events: auto !important;
+  z-index: 150 !important;
+}
+.pg.act {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>

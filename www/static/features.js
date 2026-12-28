@@ -863,3 +863,18 @@ document.addEventListener("click", function(ev){
     });
   }
 })();
+
+
+// ================= REFRESH DOCK & SLIDER ON RETURN TO BERANDA =================
+(function(){
+  var origTutup2 = window.tutupChat;
+  if(typeof origTutup2 === "function"){
+    window.tutupChat = function(){
+      document.body.classList.remove("in-room");
+      var rv = document.getElementById("room-view");
+      if(rv) rv.style.display = "none";
+      var firstTab = document.querySelector(".pill .tab");
+      if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
+    };
+  }
+})();
