@@ -444,3 +444,74 @@ document.addEventListener("click", function(ev){
     }
   }, false);
 })();
+
+// ================= ANDROID GESTURE NAVIGATION (EDGE SWIPE BACK & SYSTEM GESTURE) =================
+(function(){
+  // 1. Pastikan riwayat navigasi selalu siap menangkap gestur geser pinggir sistem Android
+  function jagaHistoryGestur(){
+    try{
+      if(!history.state || !history.state.glint){
+        history.pushState({glint: 1}, "");
+      }
+    }catch(e){}
+  }
+  jagaHistoryGestur();
+  document.addEventListener("click", jagaHistoryGestur, true);
+  document.addEventListener("touchend", jagaHistoryGestur, {passive: true});
+
+  // 2. Interaktif Edge-Swipe Back (Usap dari tepi kiri layar untuk kembali dari Ruang Chat & Modal)
+  var edgeStartX = 0, edgeStartY = 0, isEdgeSwiping = false, activeRoom = null;
+
+  document.addEventListener("touchstart", function(ev){
+    if(!ev.touches || !ev.touches[0]) return;
+    var x = ev.touches[0].clientX;
+    var y = ev.touches[0].clientY;
+    // Deteksi usapan dari tepi kiri layar (<= 38px)
+    if(x <= 38){
+      var room = document.getElementById("room-view");
+      if(room && room.style.display === "flex"){
+        isEdgeSwiping = true;
+        activeRoom = room;
+        edgeStartX = x;
+        edgeStartY = y;
+        activeRoom.style.transition = "none";
+      }
+    }
+  }, {passive: true});
+
+  document.addEventListener("touchmove", function(ev){
+    if(!isEdgeSwiping || !activeRoom || !ev.touches || !ev.touches[0]) return;
+    var dx = ev.touches[0].clientX - edgeStartX;
+    var dy = Math.abs(ev.touches[0].clientY - edgeStartY);
+    if(dy > 60 && dx < 30){
+      isEdgeSwiping = false;
+      activeRoom.style.transform = "translate3d(0,0,0)";
+      activeRoom = null;
+      return;
+    }
+    if(dx > 0){
+      activeRoom.style.transform = "translate3d(" + dx + "px, 0, 0)";
+    }
+  }, {passive: true});
+
+  document.addEventListener("touchend", function(ev){
+    if(!isEdgeSwiping || !activeRoom) return;
+    var endX = (ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0].clientX : edgeStartX;
+    var dx = endX - edgeStartX;
+    var roomRef = activeRoom;
+    isEdgeSwiping = false;
+    activeRoom = null;
+
+    roomRef.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+    if(dx > window.innerWidth * 0.28){
+      roomRef.style.transform = "translate3d(100%, 0, 0)";
+      setTimeout(function(){
+        roomRef.style.transition = "none";
+        roomRef.style.transform = "translate3d(0, 0, 0)";
+        if(typeof tutupChat === "function") tutupChat();
+      }, 260);
+    } else {
+      roomRef.style.transform = "translate3d(0, 0, 0)";
+    }
+  }, {passive: true});
+})();
