@@ -1298,6 +1298,77 @@ input::placeholder {
   right: 16px !important;
 }
 </style>
+<style id="ios26-bubble-style">
+/* ================= iOS 26 CHAT BUBBLES & SEND SPRING ANIMATION ================= */
+@keyframes ios26BubbleSend {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 24px, 0) scale3d(0.76, 0.76, 1);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-2px, -2px, 0) scale3d(1.03, 1.03, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes ios26BubbleRecv {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 20px, 0) scale3d(0.80, 0.80, 1);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(2px, -1px, 0) scale3d(1.02, 1.02, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+/* Desain Gelembung Chat Modern iOS 26 */
+.bbl {
+  border-radius: 22px !important;
+  padding: 10px 15px !important;
+  line-height: 1.4 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  transform-origin: bottom right;
+}
+
+.bbl.me {
+  border-bottom-right-radius: 6px !important;
+  transform-origin: bottom right !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--me-bubble-bg, #0058B8) 88%, #ffffff 12%) 0%,
+    var(--me-bubble-bg, #0058B8) 100%
+  ) !important;
+}
+
+.bbl.ot {
+  border-bottom-left-radius: 6px !important;
+  transform-origin: bottom left !important;
+  background: linear-gradient(
+    180deg,
+    #26333B 0%,
+    #1F2A31 100%
+  ) !important;
+}
+
+/* Kelas animasi hanya dipicu pada gelembung pesan baru */
+.bbl.me.anim-pop {
+  animation: ios26BubbleSend 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.bbl.ot.anim-pop {
+  animation: ios26BubbleRecv 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>

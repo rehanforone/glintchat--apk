@@ -572,3 +572,43 @@ document.addEventListener("click", function(ev){
     }
   }, {passive: true});
 })();
+
+
+// ================= iOS 26 NEW MESSAGE BUBBLE POP OBSERVER =================
+(function(){
+  var animatedIds = {};
+  var initialScanDone = false;
+
+  function pantauGelembungBaru(){
+    var cbox = document.getElementById("cbox");
+    if(!cbox) return;
+
+    var obs = new MutationObserver(function(){
+      var bubbles = cbox.querySelectorAll(".bbl");
+      if(!bubbles.length){
+        initialScanDone = false;
+        return;
+      }
+      bubbles.forEach(function(el, idx){
+        var mid = el.dataset.mid || ("idx_" + idx + "_" + el.innerText.slice(0, 12));
+        if(!animatedIds[mid]){
+          animatedIds[mid] = true;
+          // Animasi hanya untuk pesan yang baru masuk/dikirim setelah ruang chat terbuka
+          if(initialScanDone){
+            el.classList.add("anim-pop");
+            setTimeout(function(){ el.classList.remove("anim-pop"); }, 450);
+          }
+        }
+      });
+      initialScanDone = true;
+    });
+
+    obs.observe(cbox, { childList: true, subtree: true });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", pantauGelembungBaru);
+  } else {
+    pantauGelembungBaru();
+  }
+})();
