@@ -3,7 +3,7 @@ const _origFetch = window.fetch;
 window.fetch = async function(url, opts={}) {
   const DB = "https://glintchat-ea2c6-default-rtdb.firebaseio.com";
   const body = opts.body ? JSON.parse(opts.body) : {};
-  const cleanUrl = String(url).split("?")[0];
+  let rawPath = String(url).split("?")[0]; const cleanUrl = rawPath.indexOf("/api/") !== -1 ? rawPath.slice(rawPath.indexOf("/api/")) : rawPath;
 
   if(cleanUrl === "/api/register") {
     let u = (body.username || "").trim().replace(/^@+/, "").toLowerCase();
