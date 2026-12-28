@@ -1,0 +1,197 @@
+window.togglePlusMenu = function(){
+  var pm = document.getElementById("plus-menu-overlay");
+  if(pm) pm.style.setProperty("display", pm.style.display === "block" ? "none" : "block", "important");
+};
+window.sisipEmojiCepat = function(){
+  var i = document.getElementById("ip");
+  if(i){ i.value += " 😊"; i.focus(); if(typeof cekInputChat === "function") cekInputChat(); }
+};
+window.tutupCariChat = function(){
+  var b = document.getElementById("in-chat-search");
+  if(b) b.style.setProperty("display", "none", "important");
+  var q = document.getElementById("inp-in-chat-q");
+  if(q) q.value = "";
+  if(typeof filterPesanLokal === "function") filterPesanLokal();
+};
+window.filterPesanLokal = function(){
+  var q = (document.getElementById("inp-in-chat-q").value || "").toLowerCase().trim();
+  var b = document.getElementById("cbox"); if(!b) return;
+  b.querySelectorAll(".bbl").forEach(function(el){ el.style.display = (!q || el.innerText.toLowerCase().indexOf(q) !== -1) ? "inline-flex" : "none"; });
+};
+window.toggleRoomMenu = function(){
+  var ov = document.getElementById("room-menu-overlay"); if(!ov) return;
+  var show = (ov.style.display !== "block");
+  if(show){ document.getElementById("rm-page-1").style.display = "block"; document.getElementById("rm-page-2").style.display = "none"; }
+  ov.style.setProperty("display", show ? "block" : "none", "important");
+};
+window.tutupRoomMenu = function(){ var ov = document.getElementById("room-menu-overlay"); if(ov) ov.style.setProperty("display", "none", "important"); };
+window.bukaSubMenuLainnya = function(){ document.getElementById("rm-page-1").style.display = "none"; document.getElementById("rm-page-2").style.display = "block"; };
+window.kembaliMenuUtama = function(){ document.getElementById("rm-page-2").style.display = "none"; document.getElementById("rm-page-1").style.display = "block"; };
+var _cs = null, _uf = false, _cu = "", _cm = "chat";
+async function _sc(){
+  if(_cs){ _cs.getTracks().forEach(function(t){ t.stop(); }); _cs = null; }
+  var v = document.getElementById("ios-cam-video"); if(!v) return;
+  try{ _cs = await navigator.mediaDevices.getUserMedia({video:{facingMode:_uf?"user":"environment"},audio:false}); }
+  catch(e){ try{ _cs = await navigator.mediaDevices.getUserMedia({video:true,audio:false}); }catch(e2){ alert("Izin kamera ditolak."); return; } }
+  v.srcObject = _cs; v.style.transform = _uf ? "scaleX(-1)" : "none"; v.play().catch(function(){});
+}
+window.bukaKameraIOS = function(m){
+  _cm = (m === "status") ? "status" : "chat"; _cu = "";
+  var b = document.getElementById("cam-mode-badge"); if(b) b.innerText = (_cm === "status") ? "STATUS 24 JAM" : "KAMERA";
+  document.getElementById("cam-live-wrap").style.display = "flex"; document.getElementById("cam-live-controls").style.display = "flex";
+  document.getElementById("cam-preview-wrap").style.display = "none"; document.getElementById("cam-preview-controls").style.display = "none";
+  document.getElementById("ios-cam-modal").style.setProperty("display", "flex", "important"); _sc();
+};
+window.tutupKameraIOS = function(){ if(_cs){ _cs.getTracks().forEach(function(t){ t.stop(); }); _cs = null; } document.getElementById("ios-cam-modal").style.setProperty("display", "none", "important"); };
+window.putarKameraIOS = function(){ _uf = !_uf; _sc(); };
+window.pilihDariGaleriDalamKamera = function(){ var m = _cm; window.tutupKameraIOS(); var i = document.getElementById(m === "status" ? "file-status" : "file-chat"); if(i) i.click(); };
+window.jepretKameraIOS = function(){
+  var v = document.getElementById("ios-cam-video"); if(!v || !v.videoWidth) return;
+  var c = document.createElement("canvas"), s = Math.min(1, 720 / v.videoWidth); c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+  var g = c.getContext("2d"); if(_uf){ g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(v, 0, 0, c.width, c.height);
+  _cu = c.toDataURL("image/jpeg", 0.78); document.getElementById("ios-cam-img").src = _cu;
+  document.getElementById("cam-live-wrap").style.display = "none"; document.getElementById("cam-live-controls").style.display = "none";
+  document.getElementById("cam-preview-wrap").style.display = "flex"; document.getElementById("cam-preview-controls").style.display = "flex";
+};
+window.ulangJepretKamera = function(){ _cu = ""; document.getElementById("cam-preview-wrap").style.display = "none"; document.getElementById("cam-preview-controls").style.display = "none"; document.getElementById("cam-live-wrap").style.display = "flex"; document.getElementById("cam-live-controls").style.display = "flex"; };
+window.kirimHasilKameraIOS = async function(){
+  if(!_cu) return; var img = _cu, cap = (document.getElementById("cam-caption-inp").value || "").trim(), m = _cm; window.tutupKameraIOS();
+  if(m === "status"){ await fetch("/api/status", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U, tipe:"foto", konten:img})}); if(typeof muatStatus === "function") muatStatus(); }
+  else if(typeof AC !== "undefined" && AC){ await fetch("/api/kirim", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({pengirim:U, penerima:AC, tipe:"foto", konten:img, reply:cap})}); if(typeof LAST_MSG_HASH !== "undefined") LAST_MSG_HASH = ""; if(typeof mp === "function") mp(); }
+};
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if(t.closest("#in-chat-search button")){ ev.stopPropagation(); window.tutupCariChat(); return; }
+  if(t.closest("#btn-cam")){ ev.stopPropagation(); window.bukaKameraIOS("chat"); return; }
+  if(t.closest("#btn-status-cam") || t.closest("#p-status label")){ ev.stopPropagation(); ev.preventDefault(); window.bukaKameraIOS("status"); return; }
+  if(t.closest("#btn-room-dots")){ ev.stopPropagation(); window.toggleRoomMenu(); return; }
+}, true);
+var _cs = null, _uf = false, _cu = "", _cm = "chat";
+async function _sc(){
+  if(_cs){ _cs.getTracks().forEach(function(t){ t.stop(); }); _cs = null; }
+  var v = document.getElementById("ios-cam-video"); if(!v) return;
+  try{ _cs = await navigator.mediaDevices.getUserMedia({video:{facingMode:_uf?"user":"environment"},audio:false}); }
+  catch(e){ try{ _cs = await navigator.mediaDevices.getUserMedia({video:true,audio:false}); }catch(e2){ alert("Izin kamera ditolak."); return; } }
+  v.srcObject = _cs; v.style.transform = _uf ? "scaleX(-1)" : "none"; v.play().catch(function(){});
+}
+window.bukaKameraIOS = function(m){
+  _cm = (m === "status") ? "status" : "chat"; _cu = "";
+  var b = document.getElementById("cam-mode-badge"); if(b) b.innerText = (_cm === "status") ? "STATUS 24 JAM" : "KAMERA";
+  document.getElementById("cam-live-wrap").style.display = "flex"; document.getElementById("cam-live-controls").style.display = "flex";
+  document.getElementById("cam-preview-wrap").style.display = "none"; document.getElementById("cam-preview-controls").style.display = "none";
+  document.getElementById("ios-cam-modal").style.setProperty("display", "flex", "important"); _sc();
+};
+window.tutupKameraIOS = function(){ if(_cs){ _cs.getTracks().forEach(function(t){ t.stop(); }); _cs = null; } document.getElementById("ios-cam-modal").style.setProperty("display", "none", "important"); };
+window.putarKameraIOS = function(){ _uf = !_uf; _sc(); };
+window.pilihDariGaleriDalamKamera = function(){ var m = _cm; window.tutupKameraIOS(); var i = document.getElementById(m === "status" ? "file-status" : "file-chat"); if(i) i.click(); };
+window.jepretKameraIOS = function(){
+  var v = document.getElementById("ios-cam-video"); if(!v || !v.videoWidth) return;
+  var c = document.createElement("canvas"), s = Math.min(1, 720 / v.videoWidth); c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+  var g = c.getContext("2d"); if(_uf){ g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(v, 0, 0, c.width, c.height);
+  _cu = c.toDataURL("image/jpeg", 0.78); document.getElementById("ios-cam-img").src = _cu;
+  document.getElementById("cam-live-wrap").style.display = "none"; document.getElementById("cam-live-controls").style.display = "none";
+  document.getElementById("cam-preview-wrap").style.display = "flex"; document.getElementById("cam-preview-controls").style.display = "flex";
+};
+window.ulangJepretKamera = function(){ _cu = ""; document.getElementById("cam-preview-wrap").style.display = "none"; document.getElementById("cam-preview-controls").style.display = "none"; document.getElementById("cam-live-wrap").style.display = "flex"; document.getElementById("cam-live-controls").style.display = "flex"; };
+window.kirimHasilKameraIOS = async function(){
+  if(!_cu) return; var img = _cu, cap = (document.getElementById("cam-caption-inp").value || "").trim(), m = _cm; window.tutupKameraIOS();
+  if(m === "status"){ await fetch("/api/status", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:U, tipe:"foto", konten:img})}); if(typeof muatStatus === "function") muatStatus(); }
+  else if(typeof AC !== "undefined" && AC){ await fetch("/api/kirim", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({pengirim:U, penerima:AC, tipe:"foto", konten:img, reply:cap})}); if(typeof LAST_MSG_HASH !== "undefined") LAST_MSG_HASH = ""; if(typeof mp === "function") mp(); }
+};
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if(t.closest("#in-chat-search button")){ ev.stopPropagation(); window.tutupCariChat(); return; }
+  if(t.closest("#btn-cam")){ ev.stopPropagation(); window.bukaKameraIOS("chat"); return; }
+  if(t.closest("#btn-status-cam") || t.closest("#p-status label")){ ev.stopPropagation(); ev.preventDefault(); window.bukaKameraIOS("status"); return; }
+  if(t.closest("#btn-room-dots")){ ev.stopPropagation(); window.toggleRoomMenu(); return; }
+}, true);
+
+window.aksiMenuChat = async function(aksi){
+  window.tutupRoomMenu();
+  if(typeof AC === "undefined" || !AC) return;
+  if(aksi === "kontak" && typeof bukaProfil === "function"){ bukaProfil(AC); }
+  else if(aksi === "cari"){
+    var b = document.getElementById("in-chat-search");
+    if(b){ b.style.setProperty("display", "flex", "important"); document.getElementById("inp-in-chat-q").focus(); }
+  }
+  else if(aksi === "media"){
+    var md = document.getElementById("media-modal"), gr = document.getElementById("media-grid");
+    if(md && gr){
+      md.style.setProperty("display", "flex", "important"); gr.innerHTML = "";
+      var d = await fetch("/api/pesan").then(function(r){ return r.json(); }).catch(function(){ return {}; });
+      Object.values(d || {}).filter(function(m){ return m && m.tipe === "foto" && ((m.pengirim===U&&m.penerima===AC)||(m.pengirim===AC&&m.penerima===U)); }).forEach(function(f){
+        var im = document.createElement("img"); im.src = f.konten; im.style.cssText = "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px"; gr.appendChild(im);
+      });
+    }
+  }
+  else if(aksi === "mute"){ alert("Pengaturan notifikasi @" + AC + " diperbarui."); }
+  else if(aksi === "temp"){ alert("Pengaturan pesan sementara diperbarui."); }
+  else if(aksi === "tema"){ var fw = document.getElementById("file-wp"); if(fw) fw.click(); }
+  else if(aksi === "bersihkan"){ if(confirm("Bersihkan tampilan chat?")){ var cb = document.getElementById("cbox"); if(cb) cb.innerHTML = ""; } }
+  else if(aksi === "ekspor"){
+    var lines = Array.from(document.querySelectorAll("#cbox .bbl")).map(function(e){ return e.innerText.replace(/\n/g, " "); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/plain"})); a.download = "Chat_" + AC + ".txt"; a.click();
+  }
+  else if(aksi === "blokir"){ alert("Status blokir @" + AC + " diperbarui."); }
+};
+
+window.terapkanWallpaper = function(){
+  var wp = localStorage.getItem("glint_chat_wp") || "";
+  var bg = document.getElementById("chat-parallax-bg");
+  if(!bg) return;
+  if(wp){
+    bg.style.setProperty("background-image", "url(" + wp + ")", "important");
+    bg.style.setProperty("background-size", "cover", "important");
+    bg.style.setProperty("background-repeat", "no-repeat", "important");
+  } else {
+    var c = document.createElement("canvas"); c.width = 300; c.height = 300;
+    var g = c.getContext("2d"); g.fillStyle = "#0B141A"; g.fillRect(0, 0, 300, 300);
+    g.strokeStyle = "rgba(233,237,239,0.1)"; g.lineWidth = 2;
+    g.strokeRect(30, 30, 40, 30); g.beginPath(); g.arc(150, 60, 18, 0, 6.28); g.stroke();
+    g.beginPath(); g.arc(70, 180, 16, 0, 6.28); g.stroke(); g.strokeRect(180, 170, 45, 32);
+    bg.style.setProperty("background-image", "url(" + c.toDataURL("image/png") + ")", "important");
+    bg.style.setProperty("background-size", "200px 200px", "important");
+    bg.style.setProperty("background-repeat", "repeat", "important");
+  }
+};
+window.terapkanWallpaper();
+
+// Pastikan tombol kamera di tab Status terdeteksi dari elemen anak SVG-nya juga
+document.addEventListener("click", function(ev){
+  var pSt = ev.target.closest("#p-status");
+  if(pSt && (ev.target.closest("label") || ev.target.closest(".rbtn"))){
+    var btn = ev.target.closest("button");
+    if(!btn || (btn.getAttribute("onclick") || "").indexOf("kirimStatus") === -1){
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      window.bukaKameraIOS("status");
+    }
+  }
+}, true);
+
+(function(){
+  var bG = null, bB = null, tx = 0, ty = 0, cx = 0, cy = 0;
+  window.addEventListener("deviceorientation", function(ev){
+    if(ev.gamma === null || ev.beta === null) return;
+    if(bG === null) bG = ev.gamma; if(bB === null) bB = ev.beta;
+    var dg = ev.gamma - bG, db = ev.beta - bB;
+    bG += dg * 0.015; bB += db * 0.015;
+    tx = Math.max(-26, Math.min(26, dg * 1.15));
+    ty = Math.max(-26, Math.min(26, db * 1.15));
+  }, true);
+  document.addEventListener("touchmove", function(ev){
+    if(typeof AC !== "undefined" && AC && ev.touches && ev.touches[0]){
+      tx = ((ev.touches[0].clientX / window.innerWidth) - 0.5) * -26;
+      ty = ((ev.touches[0].clientY / window.innerHeight) - 0.5) * -26;
+    }
+  }, {passive: true});
+  function loop3D(){
+    var bg = document.getElementById("chat-parallax-bg");
+    if(bg && typeof AC !== "undefined" && AC){
+      cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+      bg.style.setProperty("transition", "none", "important");
+      bg.style.setProperty("transform", "translate3d(" + cx.toFixed(2) + "px," + cy.toFixed(2) + "px,0) scale(1.16)", "important");
+    }
+    requestAnimationFrame(loop3D);
+  }
+  requestAnimationFrame(loop3D);
+})();

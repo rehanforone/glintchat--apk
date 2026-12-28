@@ -1,4 +1,4 @@
-name: Build Standalone APK
+name: Build GlintChat APK
 on: [push]
 jobs:
   build:
@@ -16,4 +16,4 @@ jobs:
           sed -i 's/<\/manifest>/<uses-permission android:name="android.permission.CAMERA"\/><uses-permission android:name="android.permission.RECORD_AUDIO"\/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"\/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"\/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"\/><\/manifest>/' android/app/src/main/AndroidManifest.xml
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: GlintChat-Final-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: GlintChat-Mandiri-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }

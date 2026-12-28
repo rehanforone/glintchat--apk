@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GlintChat</title>
 <style>
 :root {
@@ -40,1011 +40,296 @@ body {
   letter-spacing: -0.25px;
 }
 
-.bg, #app-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: #000000;
-}
-#bg-overlay, .orb { display: none !important; }
+.bg, #app-bg { background: #000000 !important; }
 
-/* ================= 1. HEADER UTAMA (CRISP iOS BAR) ================= */
-.hdr {
-  margin: 8px 16px 6px;
-  padding: 0 14px 0 20px;
-  height: 54px;
-  background: var(--glass-surface);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: var(--glass-border);
-  border-radius: 27px;
-  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.55);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
-}
-.hdr h1 {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: #ffffff;
-}
-.bdg {
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 4px 12px 4px 5px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #ffffff;
+/* 2. Gradasi Kaca Jernih + Saturasi 280% + Gelombang Cahaya Halus */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card {
+  background-color: rgba(20, 22, 28, 0.52) !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 42%,
+    rgba(255, 255, 255, 0.09) 75%,
+    rgba(255, 255, 255, 0.16) 100%
+  ) !important;
+  background-size: 200% 200% !important;
+  backdrop-filter: blur(24px) saturate(280%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(280%) brightness(1.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0.6px rgba(255, 255, 255, 0.14),
+    inset 1px 0 1.5px rgba(56, 189, 248, 0.16),
+    inset -1px 0 1.5px rgba(244, 114, 182, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.55) !important;
+  animation: none !important;
 }
 
-/* ================= 2. HALAMAN & KARTU SQUIRCLE TAJAM ================= */
-.pg {
-  flex: 1;
-  overflow-y: auto;
-  padding: 10px 16px 104px;
-  display: none;
-  flex-direction: column;
-  gap: 12px;
-}
-.pg.act {
-  display: flex;
-  animation: iosFadeSlide 0.32s var(--ios-spring) forwards;
-}
-
-.crd, .lbox {
-  background: var(--glass-surface);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: var(--glass-border);
-  border-radius: 24px;
-  padding: 15px 18px;
-  margin-bottom: 0;
-  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.5);
-  transition: background 0.2s ease, opacity 0.2s ease;
-}
-.crd:active { background: rgba(45, 48, 60, 0.85); }
-
-/* ================= 3. INPUT & TOMBOL PRESISI iOS ================= */
 .inp {
-  width: 100%;
-  height: 44px;
-  background: rgba(28, 30, 38, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  border-radius: 22px;
-  padding: 0 16px;
-  color: #ffffff;
-  outline: none;
-  font-size: 15px;
-  font-weight: 600;
-}
-.inp::placeholder { color: rgba(255, 255, 255, 0.45); font-weight: 500; }
-
-.btn {
-  width: 100%;
-  height: 46px;
-  background: var(--glass-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.45);
-  border-radius: 23px;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 12px;
-  transition: opacity 0.2s ease;
-}
-.btn:active { opacity: 0.78; }
-
-.rbtn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--glass-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: var(--glass-rim);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-.rbtn:active { opacity: 0.75; }
-
-/* ================= 4. AVATAR & DAFTAR OBROLAN ================= */
-.av {
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0A84FF, #5E5CE6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-weight: 800;
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-}
-.av img { width: 100%; height: 100%; object-fit: cover; }
-
-#threads {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 2px 0 90px;
-}
-
-/* ================= 5. RUANG OBROLAN (TAJAM + WALLPAPER CHAT) ================= */
-#room-view {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  padding: calc(env(safe-area-inset-top, 8px) + 6px) 14px 12px;
-  background-color: #000000;
-  background-size: cover;
-  background-position: center;
-  animation: iosPushRight 0.34s var(--ios-spring) forwards;
-}
-#room-view::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.42);
-  pointer-events: none;
-  z-index: 0;
-  opacity: var(--chat-wp-dim, 0);
-}
-#room-view > * { position: relative; z-index: 1; }
-
-#room-header {
-  background: rgba(22, 24, 30, 0.82) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 27px !important;
-  padding: 8px 14px !important;
-  margin-bottom: 8px !important;
-  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
-}
-
-.bbl {
-  max-width: 78%;
-  padding: 10px 14px;
-  border-radius: 20px;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.38;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-  word-wrap: break-word;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: pan-y;
-  transition: transform 0.25s var(--ios-spring);
-}
-.me {
-  align-self: flex-end;
-  background: var(--me-bubble-bg);
-  border-color: var(--me-bubble-border);
-  border-bottom-right-radius: 6px;
-}
-.ot {
-  align-self: flex-start;
-  background: rgba(34, 36, 44, 0.92);
-  border-color: rgba(255, 255, 255, 0.16);
-  border-bottom-left-radius: 6px;
-}
-.mt {
-  font-size: 10.5px;
-  opacity: 0.72;
-  margin-left: auto;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.cbar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-shrink: 0;
-  background: rgba(22, 24, 30, 0.85);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.6);
-  border-radius: 28px;
-  padding: 5px 6px;
-  margin-top: 6px;
-}
-.cbar .inp {
-  height: 40px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: none;
-  padding: 0 14px;
-}
-.cbar .rbtn { width: 40px; height: 40px; }
-
-/* ================= 6. PIL NAVIGASI BAWAH (CRISP iOS LIQUID PILL) ================= */
-.dock {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 94%;
-  max-width: 448px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  z-index: 100;
-}
-.pill {
-  position: relative;
-  flex: 1;
-  height: 60px;
-  background: rgba(22, 24, 30, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 30px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 32px rgba(0, 0, 0, 0.75);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 5px 6px;
-}
-.pill-slider {
-  position: absolute;
-  top: 5px;
-  left: 6px;
-  height: 48px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  transition: transform 0.4s var(--ios-spring), width 0.4s var(--ios-spring);
-  pointer-events: none;
-  z-index: 1;
-}
-.tab {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  height: 48px;
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 9.5px;
-  font-weight: 600;
-  gap: 3px;
-  cursor: pointer;
-  transition: color 0.25s ease;
-}
-.tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tab.act { color: #ffffff; font-weight: 700; }
-
-.cbtn {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(22, 24, 30, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 32px rgba(0, 0, 0, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-.cbtn:active { opacity: 0.78; }
-.cbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; }
-
-/* ================= 7. MODAL OVERLAY & KEYFRAMES ================= */
-#login, #profile-modal, #friends-modal, #story-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-}
-#login { z-index: 999; display: flex; align-items: center; justify-content: center; padding: 24px; }
-.lbox { width: 100%; max-width: 340px; text-align: center; animation: iosModalZoom 0.34s var(--ios-spring) forwards; }
-
-#ios-context-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  gap: 14px;
-}
-
-@keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-@keyframes iosFadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes iosPushRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes iosBubblePop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes iosModalZoom { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-/* ================= ULTRA-SMOOTH 60FPS iOS SPRING ANIMATIONS ================= */
-:root {
-  --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
-  --ios-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-/* Akselerasi GPU tajam tanpa membuat font buram */
-.pg, #room-view, .crd, .btn, .rbtn, .cbtn, .pill-slider, .lbox, .bbl {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-/* Sentuhan membal alami pada tombol & kartu */
-.crd { transition: transform 0.38s var(--ios-spring), background 0.25s ease !important; }
-.crd:active { transform: scale3d(0.975, 0.975, 1) !important; }
-.btn, .rbtn, .cbtn { transition: transform 0.32s var(--ios-pop), opacity 0.2s ease, background 0.25s ease !important; }
-.btn:active, .rbtn:active, .cbtn:active { transform: scale3d(0.91, 0.91, 1) !important; }
-
-/* Animasi Geser Masuk & Keluar Ruang Chat (iOS Navigation Push & Pop) */
-@keyframes iosRoomIn {
-  from { opacity: 0.4; transform: translate3d(100%, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes iosRoomOut {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(100%, 0, 0); }
-}
-#room-view.opening { animation: iosRoomIn 0.38s var(--ios-ease) forwards !important; }
-#room-view.closing { animation: iosRoomOut 0.32s var(--ios-ease) forwards !important; }
-
-/* Animasi Muncul & Tutup Modal (Profil, Story, Call, Daftar Teman) */
-@keyframes iosSheetIn {
-  from { opacity: 0; transform: translate3d(0, 22px, 0) scale3d(0.95, 0.95, 1); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
-}
-@keyframes iosFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-#profile-modal[style*="flex"], #friends-modal[style*="flex"], #story-modal[style*="flex"], #call-screen[style*="flex"] {
-  animation: iosFadeIn 0.26s var(--ios-ease) forwards;
-}
-#profile-modal .lbox, #story-modal > div, #friends-modal > div {
-  animation: iosSheetIn 0.36s var(--ios-spring) forwards;
-}
-
-/* Animasi Kotak Reply & Tombol Kirim iMessage */
-@keyframes iosReplyIn {
-  from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.96, 0.96, 1); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
-}
-#reply-preview[style*="flex"], #vn-recording-bar[style*="flex"] {
-  animation: iosReplyIn 0.28s var(--ios-spring) forwards;
-}
-#btn-send[style*="flex"] {
-  animation: iosBubblePop 0.28s var(--ios-pop) forwards;
-}
-
-/* Animasi Reaksi Emoji saat ditekan */
-.em-opt { transition: transform 0.25s var(--ios-pop) !important; }
-.em-opt:active { transform: scale3d(1.38, 1.38, 1) !important; }
-
-/* ================= iOS 26 CHROMATIC LIQUID GLASS & DRAGGABLE LENS ================= */
-
-/* 1. Wadah Pil Utama & Tombol Bulat Kanan ala iOS 26 */
-.pill, .cbtn {
-  background: linear-gradient(
-    180deg,
-    rgba(42, 44, 52, 0.72) 0%,
-    rgba(22, 24, 30, 0.84) 55%,
-    rgba(16, 18, 24, 0.90) 100%
-  ) !important;
-  backdrop-filter: blur(28px) saturate(210%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -1.2px 1px rgba(255, 255, 255, 0.18),
-    inset 1px 0 0.8px rgba(120, 210, 255, 0.25),
-    inset -1px 0 0.8px rgba(255, 160, 210, 0.25),
-    0 14px 36px rgba(0, 0, 0, 0.82) !important;
-  touch-action: none;
-}
-
-/* 2. Lensa Tetesan Air Kaca (Droplet Slider) dengan Bias Pelangi & Efek Pembesar */
-.pill-slider {
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  height: 50px;
-  border-radius: 30px;
-  background: radial-gradient(
-    ellipse at 50% 25%,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.10) 48%,
-    rgba(255, 255, 255, 0.22) 100%
-  ) !important;
-  backdrop-filter: blur(8px) brightness(1.25) contrast(1.12) !important;
-  -webkit-backdrop-filter: blur(8px) brightness(1.25) contrast(1.12) !important;
-  border: 1.2px solid rgba(255, 255, 255, 0.68) !important;
-  box-shadow:
-    inset 0 2px 1.5px rgba(255, 255, 255, 0.95),
-    inset 0 -2px 2px rgba(120, 220, 255, 0.55),
-    inset 2px 0 2px rgba(255, 140, 180, 0.48),
-    inset -2px 0 2px rgba(130, 255, 200, 0.48),
-    0 6px 20px rgba(0, 0, 0, 0.45) !important;
-  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), width 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-  pointer-events: none;
-  z-index: 3;
-  mix-blend-mode: screen;
-}
-
-/* Saat lensa kaca sedang disentuh & diseret jari (Membesar & Elastis seperti tetesan air iOS 26) */
-.pill-slider.dragging {
-  transition: none !important;
-  transform-origin: center center;
-  box-shadow:
-    inset 0 2.5px 2px rgba(255, 255, 255, 1),
-    inset 0 -2.5px 3px rgba(90, 210, 255, 0.85),
-    inset 2.5px 0 3px rgba(255, 110, 170, 0.75),
-    inset -2.5px 0 3px rgba(110, 255, 180, 0.75),
-    0 10px 28px rgba(0, 0, 0, 0.6) !important;
-}
-
-/* 3. Seragamkan Semua Kartu, Header, & Kapsul Chat dengan Estetika Kaca iOS 26 */
-.hdr, .crd, .lbox, #room-header, .cbar {
-  background: linear-gradient(
-    170deg,
-    rgba(38, 40, 48, 0.74) 0%,
-    rgba(20, 22, 28, 0.84) 60%,
-    rgba(15, 17, 22, 0.90) 100%
-  ) !important;
-  backdrop-filter: blur(26px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(200%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    inset 0 1.2px 0.8px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0.8px rgba(255, 255, 255, 0.14),
-    0 10px 28px rgba(0, 0, 0, 0.65) !important;
-}
-
-/* ================= TRUE iOS 26 MAGNIFYING DROPLET LENS ================= */
-.pill {
-  overflow: visible !important;
-  background: linear-gradient(
-    180deg,
-    rgba(48, 50, 58, 0.78) 0%,
-    rgba(24, 26, 32, 0.88) 50%,
-    rgba(16, 18, 22, 0.94) 100%
-  ) !important;
-  border: 1px solid rgba(255, 255, 255, 0.30) !important;
-  box-shadow:
-    inset 0 1.5px 0.8px rgba(255, 255, 255, 0.65),
-    inset 0 -1.5px 0.8px rgba(255, 255, 255, 0.20),
-    0 16px 38px rgba(0, 0, 0, 0.85) !important;
-}
-
-.pill-slider {
-  position: absolute !important;
-  top: 4px !important;
-  left: 6px !important;
-  height: 50px !important;
-  border-radius: 34px !important;
-  background: radial-gradient(
-    ellipse at 50% 18%,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0.06) 45%,
-    rgba(255, 255, 255, 0.18) 85%,
-    rgba(255, 255, 255, 0.38) 100%
-  ) !important;
-  backdrop-filter: blur(2px) brightness(1.32) contrast(1.18) !important;
-  -webkit-backdrop-filter: blur(2px) brightness(1.32) contrast(1.18) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
-  box-shadow:
-    inset 0 3px 2px rgba(255, 255, 255, 1),
-    inset 0 -3px 3px rgba(80, 210, 255, 0.85),
-    inset 3px 0 3px rgba(255, 90, 150, 0.78),
-    inset -3px 0 3px rgba(100, 255, 190, 0.78),
-    0 10px 26px rgba(0, 0, 0, 0.65) !important;
-  mix-blend-mode: normal !important;
-  z-index: 5 !important;
-}
-
-/* Saat jari menyentuh & menggeser: Tetesan kaca meluap keluar batas atas & bawah pil persis seperti gambar referensi */
-.pill-slider.dragging {
-  top: -9px !important;
-  height: 76px !important;
-  border-radius: 40px !important;
-  backdrop-filter: url(#ios26-lens-refract) brightness(1.38) contrast(1.22) !important;
-  -webkit-backdrop-filter: brightness(1.38) contrast(1.22) !important;
-  box-shadow:
-    inset 0 4px 2.5px rgba(255, 255, 255, 1),
-    inset 0 -4px 4px rgba(60, 200, 255, 0.95),
-    inset 4px 0 4px rgba(255, 70, 140, 0.88),
-    inset -4px 0 4px rgba(90, 255, 180, 0.88),
-    0 14px 34px rgba(0, 0, 0, 0.78) !important;
-}
-
-/* Efek pembesaran ikon & teks tepat di bawah lensa kaca saat dilewati */
-.tab.under-lens {
-  color: #ffffff !important;
-  transform: scale3d(1.18, 1.18, 1) !important;
-  transition: transform 0.12s ease, color 0.12s ease !important;
-}
-
-/* ================= EXACT iOS 26 LIQUID GLASS: IDLE vs DRAGGING ================= */
-
-/* Wadah Pil Utama & Tombol Bulat Kanan (Tepi Putih Tajam, Kaca Gelap Bersih) */
-.pill, .cbtn {
-  overflow: visible !important;
-  background: linear-gradient(
-    180deg,
-    rgba(44, 46, 52, 0.78) 0%,
-    rgba(22, 23, 28, 0.88) 50%,
-    rgba(16, 17, 21, 0.94) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.34) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 30px rgba(0, 0, 0, 0.82) !important;
-  touch-action: none;
-}
-
-/* A. KONDISI DIAM (SEBELUM DIGESER): Pil Abu-abu Halus di Dalam Wadah, 0% Blur, 0% Pelangi */
-.pill-slider {
-  position: absolute !important;
-  top: 4px !important;
-  left: 5px !important;
-  height: 50px !important;
-  border-radius: 26px !important;
-  background: rgba(255, 255, 255, 0.11) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.07) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  transition:
-    transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
-    width 0.35s cubic-bezier(0.32, 0.72, 0, 1),
-    height 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    top 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    border-radius 0.28s ease !important;
-  pointer-events: none;
-  z-index: 1 !important;
 }
 
-/* B. KONDISI SAAT DIGESER JARI: Tetesan Kaca Bening Meluap + Bias Pelangi RGB + Pembesar */
-.pill-slider.dragging {
-  top: -11px !important;
-  height: 80px !important;
-  border-radius: 42px !important;
-  background: radial-gradient(
-    ellipse at 50% 15%,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.02) 42%,
-    rgba(255, 255, 255, 0.04) 75%,
-    rgba(255, 255, 255, 0.26) 100%
-  ) !important;
-  backdrop-filter: brightness(1.28) contrast(1.16) !important;
-  -webkit-backdrop-filter: brightness(1.28) contrast(1.16) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
-  /* Efek Chromatic Aberration (Pelangi Merah-Biru-Cyan-Kuning) persis di lengkungan atas & bawah */
-  box-shadow:
-    inset 0 3px 1.5px rgba(255, 255, 255, 1),
-    inset 0 6px 5px rgba(0, 195, 255, 0.85),
-    inset 0 9px 7px rgba(255, 65, 120, 0.75),
-    inset 0 -3px 1.5px rgba(255, 255, 255, 0.95),
-    inset 0 -6px 5px rgba(255, 200, 40, 0.85),
-    inset 0 -9px 7px rgba(70, 160, 255, 0.85),
-    inset 4px 0 4px rgba(255, 80, 160, 0.65),
-    inset -4px 0 4px rgba(80, 255, 190, 0.65),
-    0 14px 32px rgba(0, 0, 0, 0.75) !important;
-  transition: none !important;
-  z-index: 6 !important;
+@keyframes liquidGradientWave {
+  0%   { background-position: 0% 15%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 15% 85%; }
 }
 
-/* Teks & Ikon Tetap Tajam 100%, Hanya Membesar Saat Tepat Berada di Bawah Tetesan Lensa */
-.tab {
-  z-index: 3 !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease !important;
-}
-.tab.under-lens {
-  color: #ffffff !important;
-  transform: scale3d(1.22, 1.22, 1) !important;
+/* ================= CLEAN RESTORED iOS LIQUID GLASS CSS ================= */
+.bg, #app-bg {
+  background: #000000 !important;
 }
 
-/* ================= REALISTIC iOS 26 OPTICAL LIQUID GLASS DROPLET ================= */
-
-/* Kondisi Diam (Sebelum Digeser): Bersih, Tajam, Tanpa Kabut & Tanpa Pelangi */
-.pill-slider {
-  position: absolute !important;
-  top: 4px !important;
-  left: 5px !important;
-  height: 50px !important;
-  border-radius: 26px !important;
-  background: rgba(255, 255, 255, 0.10) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-  z-index: 1 !important;
-}
-
-/* Kondisi Saat Digeser Jari: Kapsul Oval Lebar, Tengah 100% Bening, Bibir Lensa Pelangi Fresnel */
-.pill-slider.dragging {
-  top: -10px !important;
-  height: 78px !important;
-  border-radius: 40px !important;
-  /* Tengah 100% bening transparan agar tidak ada kabut putih di dalam lensa */
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 255, 255, 0.00) 0%,
-    rgba(255, 255, 255, 0.00) 64%,
-    rgba(255, 255, 255, 0.14) 86%,
-    rgba(255, 255, 255, 0.48) 100%
-  ) !important;
-  backdrop-filter: url(#ios26-real-glass) contrast(1.12) brightness(1.15) !important;
-  -webkit-backdrop-filter: contrast(1.12) brightness(1.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
-  /* Dispersi Chromatic Aberration (Pelangi Tipis Tajam hanya di Bibir Lensa Atas & Bawah) */
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.95),
-    inset 0 4.5px 2px rgba(0, 210, 255, 0.90),
-    inset 0 7px 3px rgba(255, 50, 110, 0.85),
-    inset 0 -2px 1px rgba(255, 255, 255, 0.90),
-    inset 0 -4.5px 2px rgba(255, 210, 30, 0.90),
-    inset 0 -7px 3px rgba(50, 150, 255, 0.90),
-    inset 3px 0 2px rgba(255, 70, 150, 0.65),
-    inset -3px 0 2px rgba(70, 255, 180, 0.65),
-    0 12px 28px rgba(0, 0, 0, 0.72) !important;
-  transition: none !important;
-  z-index: 6 !important;
-}
-
-/* Pembesaran Optik Halus pada Ikon & Huruf di Bawah Tetesan Lensa */
-.tab.under-lens {
-  color: #ffffff !important;
-  transform: scale3d(1.16, 1.16, 1) !important;
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
-}
-
-/* ================= REALISTIC PROPORTIONAL iOS LIQUID GLASS ================= */
-.pill, .cbtn {
-  overflow: hidden !important;
-  background: linear-gradient(
-    180deg,
-    rgba(46, 48, 56, 0.78) 0%,
-    rgba(22, 24, 30, 0.88) 55%,
-    rgba(16, 17, 22, 0.94) 100%
-  ) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.30) !important;
-  box-shadow:
-    inset 0 1.2px 0.6px rgba(255, 255, 255, 0.62),
-    inset 0 -1px 0.6px rgba(255, 255, 255, 0.16),
-    0 12px 32px rgba(0, 0, 0, 0.82) !important;
-  touch-action: none;
-}
-
-/* Kapsul Seleksi Kaca Realistis (Ukuran tetap proporsional, tidak lonjong) */
-.pill-slider {
-  position: absolute !important;
-  top: 4px !important;
-  left: 5px !important;
-  height: 50px !important;
-  border-radius: 25px !important;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.07) 50%,
-    rgba(255, 255, 255, 0.14) 100%
-  ) !important;
-  backdrop-filter: brightness(1.18) !important;
-  -webkit-backdrop-filter: brightness(1.18) !important;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
-  box-shadow:
-    inset 0 1.5px 0.8px rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0.8px rgba(255, 255, 255, 0.22),
-    0 4px 14px rgba(0, 0, 0, 0.38) !important;
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), width 0.35s cubic-bezier(0.32, 0.72, 0, 1) !important;
-  pointer-events: none;
-  z-index: 1 !important;
-}
-
-/* Saat digeser jari: Kilau kaca sedikit lebih terang & mengikuti jari 1:1 tanpa mengubah bentuk jadi lonjong */
-.pill-slider.dragging {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.30) 0%,
-    rgba(255, 255, 255, 0.10) 50%,
-    rgba(255, 255, 255, 0.20) 100%
-  ) !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
-  box-shadow:
-    inset 0 1.8px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1.2px 1px rgba(255, 255, 255, 0.30),
-    0 6px 18px rgba(0, 0, 0, 0.48) !important;
-  transition: none !important;
-}
-
-.tab.under-lens {
-  color: #ffffff !important;
-  transform: none !important;
-}
-
-/* ================= FIX KAPSUL PIL TIDAK TERPOTONG ================= */
-.pill {
-  height: 60px !important;
-  padding: 5px 6px !important;
-  overflow: visible !important;
-}
-.pill-slider, .pill-slider.dragging {
-  top: 4px !important;
-  height: 50px !important;
-  border-radius: 25px !important;
-}
-.tab {
-  height: 50px !important;
-}
-
-/* ================= LIQUID GLASS V2 (EXACT REFERENCE STYLE) ================= */
-
-/* 1. Wadah Pil Utama & Tombol Bulat Kanan: Kaca Bening Gelap (Smoky Translucent) */
-.pill, .cbtn {
-  height: 62px !important;
-  background: rgba(24, 26, 32, 0.58) !important;
-  backdrop-filter: blur(26px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 32px rgba(0, 0, 0, 0.72) !important;
-  overflow: hidden !important;
-}
-.cbtn { width: 62px !important; }
-.pill { padding: 5px !important; }
-
-/* 2. Kapsul Seleksi di Dalam Pil (Jernih, Rapi, Garis Kilau Tipis Atas-Bawah) */
-.pill-slider, .pill-slider.dragging {
-  position: absolute !important;
-  top: 5px !important;
-  left: 5px !important;
-  height: 50px !important;
-  border-radius: 26px !important;
-  background: linear-gradient(
-    180deg,
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card {
+  background-color: rgba(20, 22, 28, 0.56) !important;
+  background-image: linear-gradient(
+    135deg,
     rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.04) 50%,
-    rgba(255, 255, 255, 0.10) 100%
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0.12) 100%
   ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background-size: 200% 200% !important;
+  backdrop-filter: blur(24px) saturate(280%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(280%) brightness(1.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    inset 0 1.2px 0.6px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0.6px rgba(255, 255, 255, 0.18),
-    0 4px 12px rgba(0, 0, 0, 0.28) !important;
-  z-index: 1 !important;
-}
-
-/* 3. Warna Ikon & Teks Tab Aktif Menyala Biru iOS (Persis Gambar Liquid Glass V2) */
-.tab {
-  height: 50px !important;
-  color: rgba(255, 255, 255, 0.58) !important;
-  transition: color 0.25s ease !important;
-}
-.tab.act, .tab.under-lens {
-  color: #3B82F6 !important;
-  font-weight: 700 !important;
-}
-.tab.act svg, .tab.under-lens svg {
-  stroke: #3B82F6 !important;
-}
-
-/* 4. Seragamkan Semua Kartu, Header, & Kapsul Chat ke Gaya Liquid Glass V2 */
-.hdr, .crd, .lbox, #room-header, .cbar {
-  background: rgba(24, 26, 32, 0.62) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.40),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
-    0 10px 28px rgba(0, 0, 0, 0.62) !important;
-}
-
-/* ================= REAL-TIME BLUR ROOM MENU & HAIRLINE DIVIDERS ================= */
-#room-menu-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99990;
-  background: rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-#room-menu-card {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 8px) + 66px);
-  right: 16px;
-  width: 230px;
-  background: rgba(24, 26, 32, 0.68);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  border-radius: 22px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 18px 42px rgba(0, 0, 0, 0.78);
-  overflow: hidden;
-  animation: iosModalZoom 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.rm-item {
-  padding: 13px 18px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #ffffff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
-  cursor: pointer;
-  transition: background 0.18s ease;
-}
-.rm-item:last-child { border-bottom: none; }
-.rm-item:active { background: rgba(255, 255, 255, 0.12); }
-
-/* ================= UNIFIED MENU-STYLE REAL-TIME GLASS BLUR ================= */
-.pill, .cbtn, .hdr, .crd, .lbox, #room-header, .cbar, .inp, .rbtn, #in-chat-search, #reply-preview {
-  background: rgba(24, 26, 32, 0.68) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.26) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 14px 36px rgba(0, 0, 0, 0.75) !important;
-}
-
-/* Pertahankan tombol Kirim & tombol Terima Panggilan tetap berwarna aksen saat aktif */
-#btn-send {
-  background: var(--accent-color, #0A84FF) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-}
-#btn-answer-call {
-  background: #30D158 !important;
-}
-
-/* ================= CRYSTAL CLEAR iOS GLASS (EXACT REFERENCE OPTICS) ================= */
-
-/* 1. Seluruh Kartu, Header, Pil Navigasi, Tombol Bulat & Menu Kaca */
-.pill, .cbtn, .hdr, .crd, .lbox, #room-header, .inp, .rbtn, #in-chat-search, #reply-preview, #room-menu-card {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.07) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(180%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.45) !important;
-}
-
-/* 2. Kapsul Ketik "Ketik pesan" Jernih seperti Gambar Referensi */
-.cbar > div {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.07) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.26) !important;
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.48),
-    0 6px 20px rgba(0, 0, 0, 0.42) !important;
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.65) !important;
+  animation: none !important;
 }
 
-/* 3. Tombol Mikrofon (VN) dengan Kilau Kaca Emerald Jernih Persis Gambar Referensi */
-#btn-vn {
-  background: radial-gradient(
-    circle at 50% 25%,
-    rgba(34, 197, 94, 0.36) 0%,
-    rgba(16, 185, 129, 0.22) 65%,
-    rgba(5, 150, 105, 0.32) 100%
-  ) !important;
-  border: 1px solid rgba(74, 222, 128, 0.48) !important;
+@keyframes liquidGradientWave {
+  0%   { background-position: 0% 15%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 15% 85%; }
+}
+
+/* ================= 60FPS HARDWARE ACCELERATED SMOOTH GLASS (NO LAG) ================= */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card, #room-header, #room-view .cbar {
+  animation: none !important;
+  background-size: 100% 100% !important;
+  backdrop-filter: blur(20px) saturate(230%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(230%) !important;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ================= BANDING-FREE ULTRA-SMOOTH OLED iOS GLASS ================= */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card {
+  background-image: none !important;
+  background-color: rgba(28, 30, 36, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow:
-    inset 0 1px 0.8px rgba(187, 247, 208, 0.65),
-    0 6px 18px rgba(16, 185, 129, 0.25) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* 4. Gelembung Chat Lawan Bicara & Pengirim Tetap Jernih Kontras */
-.bbl.ot {
-  background: rgba(255, 255, 255, 0.11) !important;
-  backdrop-filter: blur(20px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
+#room-header, #room-view .cbar, #room-view #vn-recording-bar {
+  background-image: none !important;
+  background-color: rgba(18, 20, 25, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+}
+
+.pill-slider {
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
 }
 
-/* ================= CRYSTAL GLASS SEND & VN RECORDING BAR ================= */
+/* ================= AUTHENTIC WHATSAPP iOS DOODLE WALLPAPER & DOTS FIX ================= */
+#chat-parallax-bg {
+  background-color: #0B141A !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='rgba(233,237,239,0.065)' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 30h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H32l-8 7V36a6 6 0 0 1 6-6z'/%3E%3Ccircle cx='125' cy='38' r='13'/%3E%3Cpath d='M120 35h.01M130 35h.01M120 42c3 3 7 3 10 0'/%3E%3Cpath d='M78 24l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M32 105c0-6 9-6 9 0 0-6 9-6 9 0 0 8-9 14-9 14s-9-6-9-14z'/%3E%3Crect x='108' y='96' width='28' height='20' rx='4'/%3E%3Ccircle cx='122' cy='106' r='4.5'/%3E%3Cpath d='M115 96l2-4h10l2 4'/%3E%3Cpath d='M70 135c-3-4-2-10 2-13l4 4-3 4c2 3 5 6 8 8l4-3 4 4c-3 4-9 5-13 2-3-2-4-4-6-6z'/%3E%3Cpath d='M148 142v-14l12-3v14'/%3E%3Ccircle cx='145' cy='142' r='3'/%3E%3Ccircle cx='157' cy='139' r='3'/%3E%3Cpath d='M30 152l14-7-5 15-3-5z'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size: 165px 165px !important;
+  background-repeat: repeat !important;
+}
+
+#chat-parallax-bg.has-photo {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+#btn-room-dots {
+  position: relative !important;
+  z-index: 60 !important;
+  pointer-events: auto !important;
+}
+
+/* ================= FINAL VALID WA DOODLE & TOP-LAYER DOTS MENU ================= */
+#chat-parallax-bg {
+  background-color: #0B141A !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='rgba(233,237,239,0.08)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 30h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H32l-8 7V36a6 6 0 0 1 6-6z'/%3E%3Ccircle cx='125' cy='38' r='13'/%3E%3Cpath d='M120 35h.01M130 35h.01M120 42c3 3 7 3 10 0'/%3E%3Cpath d='M78 24l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M32 105c0-6 9-6 9 0 0-6 9-6 9 0 0 8-9 14-9 14s-9-6-9-14z'/%3E%3Crect x='108' y='96' width='28' height='20' rx='4'/%3E%3Ccircle cx='122' cy='106' r='4.5'/%3E%3Cpath d='M115 96l2-4h10l2 4'/%3E%3Cpath d='M70 135c-3-4-2-10 2-13l4 4-3 4c2 3 5 6 8 8l4-3 4 4c-3 4-9 5-13 2-3-2-4-4-6-6z'/%3E%3Cpath d='M148 142v-14l12-3v14'/%3E%3Ccircle cx='145' cy='142' r='3'/%3E%3Ccircle cx='157' cy='139' r='3'/%3E%3Cpath d='M30 152l14-7-5 15-3-5z'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size: 165px 165px !important;
+  background-repeat: repeat !important;
+}
+#chat-parallax-bg.has-photo {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+/* ================= GUARANTEED VISIBLE 3D PARALLAX WALLPAPER ================= */
+#room-view {
+  background: #0B141A !important;
+  overflow: hidden !important;
+}
+#chat-parallax-bg {
+  display: block !important;
+  position: absolute !important;
+  inset: -26px !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background-color: #0B141A !important;
+  transform: translate3d(0px, 0px, 0px) scale(1.13);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#cbox, #room-header, #room-view .cbar, #room-view #vn-recording-bar, #room-view #reply-preview, #in-chat-search {
+  position: relative !important;
+  z-index: 10 !important;
+  background-color: transparent;
+}
+#room-header, #room-view .cbar, #room-view #vn-recording-bar {
+  background-color: rgba(12, 14, 18, 0.52) !important;
+}
+
+/* ================= FIX TOUCH & Z-INDEX LAYAR LOGIN / DAFTAR BARU ================= */
+#login {
+  z-index: 999998 !important;
+  pointer-events: auto !important;
+}
+#login .lbox, #login input, #login button {
+  position: relative !important;
+  z-index: 999999 !important;
+  pointer-events: auto !important;
+}
+#social-modal {
+  z-index: 1000000 !important;
+}
+
+/* ================= FIX TATA LETAK SIMETRIS iOS & CONTEXT MENU ================= */
+#ios-context-overlay {
+  display: none !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  gap: 14px !important;
+}
+
+/* Ruang Obrolan: Jarak Header & Bilah Ketik Bawah Lega & Simetris */
+#room-header {
+  padding: 12px 16px !important;
+  gap: 12px !important;
+}
+#room-header .rbtn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+}
+
+#cbox {
+  padding: 16px 16px !important;
+  gap: 10px !important;
+}
+
+#room-view .cbar, #room-view #vn-recording-bar {
+  padding: 10px 14px 12px !important;
+  gap: 8px !important;
+}
+#room-view .cbar .rbtn, #room-view #vn-recording-bar .rbtn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
 .glass-pill-input {
-  background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.07) 100%) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), 0 6px 20px rgba(0, 0, 0, 0.42) !important;
-}
-.glass-emerald-btn {
-  background: radial-gradient(circle at 50% 25%, rgba(34, 197, 94, 0.38) 0%, rgba(16, 185, 129, 0.22) 65%, rgba(5, 150, 105, 0.34) 100%) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(74, 222, 128, 0.50) !important;
-  box-shadow: inset 0 1px 0.8px rgba(187, 247, 208, 0.70), 0 6px 18px rgba(16, 185, 129, 0.28) !important;
+  height: 42px !important;
+  padding: 0 12px 0 16px !important;
 }
 
-#vn-recording-bar div { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-#vn-recording-bar > .glass-pill-input { background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.07) 100%) !important; border: 1px solid rgba(255,255,255,0.25) !important; box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.45), 0 6px 20px rgba(0,0,0,0.42) !important; }
+/* Jarak Kartu & Header Halaman Utama */
+.hdr {
+  margin: 12px 16px 8px !important;
+  padding: 0 14px 0 20px !important;
+  height: 56px !important;
+}
+.pg {
+  padding: 10px 16px 108px !important;
+  gap: 14px !important;
+}
+.crd {
+  padding: 16px 18px !important;
+}
 
-/* ================= SOLID WHATSAPP iOS DARK BUBBLES (NO BLUR / NO TRANSPARENCY) ================= */
+/* ================= FLOATING TOP HEADER PILL & SPACED BOTTOM BAR ================= */
+#room-header {
+  width: calc(100% - 28px) !important;
+  margin: 12px 14px 6px !important;
+  border-radius: 28px !important;
+  padding: 10px 14px !important;
+  background: rgba(20, 22, 28, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+#room-view .cbar, #room-view #vn-recording-bar {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 16px 14px !important;
+  gap: 10px !important;
+  background: rgba(14, 16, 20, 0.68) !important;
+  backdrop-filter: blur(24px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+#room-view .cbar .rbtn, #room-view #vn-recording-bar .rbtn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
+
+.glass-pill-input {
+  height: 42px !important;
+  padding: 0 14px 0 16px !important;
+}
+
+/* ================= iOS SF PRO DISPLAY BOLD TYPOGRAPHY ================= */
+* {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.25px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .hdr h1, #room-name, .btn, .rm-item, #notif-title, #pm-name, #story-user, #call-peer-name {
+  font-weight: 800 !important;
+  letter-spacing: -0.45px !important;
+}
+
 .bbl {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: none !important;
-  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35) !important;
-}
-.bbl.me {
-  background: var(--me-bubble-bg, #005C4B) !important;
-  color: #ffffff !important;
-}
-.bbl.ot {
-  background: #202C33 !important;
-  color: #E9EDEF !important;
-}
-.bbl .mt {
-  color: rgba(233, 237, 239, 0.65) !important;
-  opacity: 1 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.15px !important;
 }
 
-#btn-send {
-  background: var(--accent-color, #10B981) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow: inset 0 1px 0.8px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+.mt, .tab, #room-sub {
+  font-weight: 700 !important;
+}
+
+input::placeholder {
+  font-weight: 600 !important;
 }
 </style>
 
@@ -1091,9 +376,34 @@ body {
     <div id="ctx-btn-delete" style="padding:13px 18px;font-size:14px;font-weight:800;color:#ff453a;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Hapus</span><span>🗑️</span></div>
   </div>
 </div>
-<div id="room-menu-overlay" onclick="tutupRoomMenu()">
-  <div id="room-menu-card" onclick="event.stopPropagation()">
-    <!-- Halaman Menu 1 -->
+
+</div>
+
+<!-- Modal Galeri Media Obrolan -->
+<div id="media-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.82);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
+  <div class="hdr" style="margin:0 0 14px 0" onclick="event.stopPropagation()"><h2 style="font-size:18px">Media &amp; Foto</h2><button onclick="document.getElementById('media-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
+  <div id="media-grid" onclick="event.stopPropagation()" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start"></div>
+</div>
+<div id="plus-menu-overlay" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px)">
+  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(280%);-webkit-backdrop-filter:blur(32px) saturate(280%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';document.getElementById('file-chat').click()"><span>📷 Kirim Foto</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';kl()"><span>📍 Kirim Lokasi GPS</span></div>
+    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';tutupChat()" style="color:#fca5a5"><span>← Kembali ke Chat</span></div>
+  </div>
+</div>
+<div id="social-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.78);backdrop-filter:blur(26px);align-items:center;justify-content:center;padding:24px">
+  <div class="lbox" onclick="event.stopPropagation()" style="max-width:340px;position:relative">
+    <button type="button" onclick="document.getElementById('social-modal').style.display='none'" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.14);color:#fff;font-size:14px;cursor:pointer">✕</button>
+    <div id="soc-title" style="font-size:18px;font-weight:800;margin-bottom:4px">Masuk dengan Google</div>
+    <div style="font-size:12px;opacity:.65;margin-bottom:14px">Masukkan email akun &amp; username unikmu</div>
+    <input id="soc-email" type="email" class="inp" placeholder="Email Google / Facebook" style="margin-bottom:10px">
+    <input id="soc-user" class="inp" placeholder="Pilih @username unik (tidak boleh sama)">
+    <div id="soc-err" style="display:none;color:#ff6961;font-size:12px;margin-top:8px;font-weight:700"></div>
+    <button id="soc-btn-go" type="button" class="btn" onclick="prosesSocialLogin()" style="background:var(--accent-color, #0A84FF) !important;margin-top:14px">Lanjutkan</button>
+  </div>
+</div>
+<div id="room-menu-overlay" onclick="tutupRoomMenu()" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">
+  <div id="room-menu-card" onclick="event.stopPropagation()" style="position:fixed;top:64px;right:14px;width:225px;background:rgba(24,26,32,0.86);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,0.22);border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,0.85);overflow:hidden">
     <div id="rm-page-1">
       <div class="rm-item" onclick="aksiMenuChat('kontak')"><span>Lihat kontak</span></div>
       <div class="rm-item" onclick="aksiMenuChat('cari')"><span>Cari</span></div>
@@ -1103,26 +413,12 @@ body {
       <div class="rm-item" onclick="aksiMenuChat('tema')"><span>Tema obrolan</span></div>
       <div class="rm-item" onclick="bukaSubMenuLainnya()"><span>Lainnya</span><span style="opacity:.7">▶</span></div>
     </div>
-    <!-- Halaman Menu 2 (Submenu Lainnya) -->
     <div id="rm-page-2" style="display:none">
       <div class="rm-item" onclick="kembaliMenuUtama()" style="background:rgba(255,255,255,0.06)"><span style="opacity:.75">◀ Kembali</span></div>
       <div class="rm-item" onclick="aksiMenuChat('bersihkan')"><span>Bersihkan obrolan</span></div>
       <div class="rm-item" onclick="aksiMenuChat('ekspor')"><span>Ekspor obrolan</span></div>
       <div class="rm-item" onclick="aksiMenuChat('blokir')" style="color:#ff453a"><span id="rm-block-lbl">Blokir</span></div>
     </div>
-  </div>
-</div>
-
-<!-- Modal Galeri Media Obrolan -->
-<div id="media-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.82);backdrop-filter:blur(26px);flex-direction:column;padding:18px 16px">
-  <div class="hdr" style="margin:0 0 14px 0" onclick="event.stopPropagation()"><h2 style="font-size:18px">Media &amp; Foto</h2><button onclick="document.getElementById('media-modal').style.display='none'" class="rbtn" style="width:36px;height:36px">✕</button></div>
-  <div id="media-grid" onclick="event.stopPropagation()" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start"></div>
-</div>
-<div id="plus-menu-overlay" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px)">
-  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
-    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';document.getElementById('file-chat').click()"><span>📷 Kirim Foto</span></div>
-    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';kl()"><span>📍 Kirim Lokasi GPS</span></div>
-    <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';tutupChat()" style="color:#fca5a5"><span>← Kembali ke Chat</span></div>
   </div>
 </div>
 <script src="https://unpkg.com">
@@ -1404,22 +700,429 @@ async function pantauCall(){
 setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
 
 </script>
+<style id="emergency-fix">
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+body { background: #000000 !important; color: #ffffff !important; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.bg, #app-bg { position: fixed; inset: 0; z-index: -2; background: #000000 !important; }
+#bg-overlay, .orb { display: none !important; }
+
+/* Sembunyikan semua halaman yang tidak aktif & semua modal secara default */
+.pg { display: none !important; flex: 1; overflow-y: auto; padding: 10px 16px 104px; flex-direction: column; gap: 12px; }
+.pg.act { display: flex !important; }
+#room-view { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; background-color: #000000; background-size: cover; background-position: center; }
+#ios-context-overlay, #room-menu-overlay, #plus-menu-overlay, #media-modal, #social-modal, #profile-modal, #friends-modal, #story-modal, #call-screen {
+  display: none;
+}
+
+/* Header Utama */
+.hdr {
+  margin: 8px 16px 6px; padding: 0 14px 0 20px; height: 54px; border-radius: 27px;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+  background: rgba(20, 22, 28, 0.65); backdrop-filter: blur(24px) saturate(280%); -webkit-backdrop-filter: blur(24px) saturate(280%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+.hdr h1 { font-size: 20px; font-weight: 800; }
+.bdg { font-size: 12.5px; font-weight: 700; padding: 4px 12px 4px 5px; border-radius: 22px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 7px; }
+
+/* Kartu, Input, Tombol & Avatar */
+.crd, .lbox {
+  border-radius: 24px; padding: 15px 18px;
+  background-color: rgba(20, 22, 28, 0.56);
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.12) 100%);
+  background-size: 200% 200%;
+  backdrop-filter: blur(24px) saturate(280%); -webkit-backdrop-filter: blur(24px) saturate(280%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  animation: none !important;
+}
+.inp { width: 100%; height: 44px; border-radius: 22px; padding: 0 16px; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); outline: none; font-size: 15px; }
+.btn { width: 100%; height: 46px; border-radius: 23px; color: #fff; font-size: 15px; font-weight: 700; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.12); margin-top: 12px; cursor: pointer; }
+.rbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.10); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+.av { border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.28); }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Pil Navigasi Bawah */
+.dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: 94%; max-width: 448px; display: flex; align-items: center; gap: 10px; z-index: 100; }
+.pill { position: relative; flex: 1; height: 62px; border-radius: 31px; padding: 5px; display: flex; justify-content: space-around; align-items: center; background: rgba(20, 22, 28, 0.62); backdrop-filter: blur(24px) saturate(280%); -webkit-backdrop-filter: blur(24px) saturate(280%); border: 1px solid rgba(255, 255, 255, 0.24); overflow: hidden; }
+.pill-slider { position: absolute; top: 5px; left: 5px; height: 50px; border-radius: 26px; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.11) 100%); border: 1px solid rgba(255,255,255,0.32); pointer-events: none; z-index: 1; transition: transform 0.38s cubic-bezier(0.32,0.72,0,1), width 0.35s cubic-bezier(0.32,0.72,0,1); }
+.tab { position: relative; z-index: 2; flex: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255,255,255,0.58); font-size: 9.5px; font-weight: 600; gap: 3px; cursor: pointer; }
+.tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.tab.act, .tab.under-lens { color: var(--accent-color, #0A84FF) !important; font-weight: 700; }
+.tab.act svg, .tab.under-lens svg { stroke: var(--accent-color, #0A84FF) !important; }
+.cbtn { width: 62px; height: 62px; border-radius: 50%; background: rgba(20, 22, 28, 0.62); backdrop-filter: blur(24px) saturate(280%); -webkit-backdrop-filter: blur(24px) saturate(280%); border: 1px solid rgba(255,255,255,0.24); display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; cursor: pointer; }
+.cbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+
+/* Gelembung Chat Solid WhatsApp iOS & Bilah Blur Atas/Bawah */
+#room-header { width: 100%; padding: 10px 14px; display: flex; align-items: center; gap: 10px; background: rgba(10, 12, 16, 0.42); backdrop-filter: blur(24px) saturate(220%); -webkit-backdrop-filter: blur(24px) saturate(220%); border-bottom: 1px solid rgba(255, 255, 255, 0.16); flex-shrink: 0; }
+#cbox { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.bbl { max-width: 78%; padding: 10px 14px; border-radius: 20px; font-size: 15px; line-height: 1.38; display: inline-flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; word-wrap: break-word; }
+.bbl.me { align-self: flex-end; background: var(--me-bubble-bg, #0058B8) !important; color: #ffffff !important; border-bottom-right-radius: 6px; }
+.bbl.ot { align-self: flex-start; background: #202C33 !important; color: #E9EDEF !important; border-bottom-left-radius: 6px; }
+.mt { font-size: 10.5px; color: rgba(233, 237, 239, 0.65); margin-left: auto; }
+.cbar { width: 100%; padding: 8px 12px 10px; display: flex; align-items: center; gap: 6px; background: rgba(10, 12, 16, 0.42); backdrop-filter: blur(24px) saturate(220%); -webkit-backdrop-filter: blur(24px) saturate(220%); border-top: 1px solid rgba(255, 255, 255, 0.16); flex-shrink: 0; }
+.glass-pill-input { flex: 1; min-width: 0; height: 40px; border-radius: 22px; padding: 0 10px 0 14px; display: flex; align-items: center; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.24); }
+.rm-item { padding: 13px 18px; font-size: 14px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.11); cursor: pointer; }
+#login { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.82); backdrop-filter: blur(24px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.lbox { width: 100%; max-width: 350px; text-align: center; }
+
+@keyframes liquidGradientWave { 0% { background-position: 0% 15%; } 50% { background-position: 100% 50%; } 100% { background-position: 15% 85%; } }
+@keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ================= 60FPS HARDWARE ACCELERATED SMOOTH GLASS (NO LAG) ================= */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card, #room-header, #room-view .cbar {
+  animation: none !important;
+  background-size: 100% 100% !important;
+  backdrop-filter: blur(20px) saturate(230%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(230%) !important;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ================= BANDING-FREE ULTRA-SMOOTH OLED iOS GLASS ================= */
+.crd, .lbox, .hdr, .pill, .cbtn, .rbtn, .glass-pill-input, #room-menu-card {
+  background-image: none !important;
+  background-color: rgba(28, 30, 36, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+#room-header, #room-view .cbar, #room-view #vn-recording-bar {
+  background-image: none !important;
+  background-color: rgba(18, 20, 25, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+}
+
+.pill-slider {
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+}
+
+/* ================= AUTHENTIC WHATSAPP iOS DOODLE WALLPAPER & DOTS FIX ================= */
+#chat-parallax-bg {
+  background-color: #0B141A !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='rgba(233,237,239,0.065)' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 30h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H32l-8 7V36a6 6 0 0 1 6-6z'/%3E%3Ccircle cx='125' cy='38' r='13'/%3E%3Cpath d='M120 35h.01M130 35h.01M120 42c3 3 7 3 10 0'/%3E%3Cpath d='M78 24l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M32 105c0-6 9-6 9 0 0-6 9-6 9 0 0 8-9 14-9 14s-9-6-9-14z'/%3E%3Crect x='108' y='96' width='28' height='20' rx='4'/%3E%3Ccircle cx='122' cy='106' r='4.5'/%3E%3Cpath d='M115 96l2-4h10l2 4'/%3E%3Cpath d='M70 135c-3-4-2-10 2-13l4 4-3 4c2 3 5 6 8 8l4-3 4 4c-3 4-9 5-13 2-3-2-4-4-6-6z'/%3E%3Cpath d='M148 142v-14l12-3v14'/%3E%3Ccircle cx='145' cy='142' r='3'/%3E%3Ccircle cx='157' cy='139' r='3'/%3E%3Cpath d='M30 152l14-7-5 15-3-5z'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size: 165px 165px !important;
+  background-repeat: repeat !important;
+}
+
+#chat-parallax-bg.has-photo {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+#btn-room-dots {
+  position: relative !important;
+  z-index: 60 !important;
+  pointer-events: auto !important;
+}
+
+/* ================= GUARANTEED VISIBLE 3D PARALLAX WALLPAPER ================= */
+#room-view {
+  background: #0B141A !important;
+  overflow: hidden !important;
+}
+#chat-parallax-bg {
+  display: block !important;
+  position: absolute !important;
+  inset: -26px !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background-color: #0B141A !important;
+  transform: translate3d(0px, 0px, 0px) scale(1.13);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#cbox, #room-header, #room-view .cbar, #room-view #vn-recording-bar, #room-view #reply-preview, #in-chat-search {
+  position: relative !important;
+  z-index: 10 !important;
+  background-color: transparent;
+}
+#room-header, #room-view .cbar, #room-view #vn-recording-bar {
+  background-color: rgba(12, 14, 18, 0.52) !important;
+}
+
+/* ================= FIX TOUCH & Z-INDEX LAYAR LOGIN / DAFTAR BARU ================= */
+#login {
+  z-index: 999998 !important;
+  pointer-events: auto !important;
+}
+#login .lbox, #login input, #login button {
+  position: relative !important;
+  z-index: 999999 !important;
+  pointer-events: auto !important;
+}
+#social-modal {
+  z-index: 1000000 !important;
+}
+
+/* ================= FIX TATA LETAK SIMETRIS iOS & CONTEXT MENU ================= */
+#ios-context-overlay {
+  display: none !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  gap: 14px !important;
+}
+
+/* Ruang Obrolan: Jarak Header & Bilah Ketik Bawah Lega & Simetris */
+#room-header {
+  padding: 12px 16px !important;
+  gap: 12px !important;
+}
+#room-header .rbtn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+}
+
+#cbox {
+  padding: 16px 16px !important;
+  gap: 10px !important;
+}
+
+#room-view .cbar, #room-view #vn-recording-bar {
+  padding: 10px 14px 12px !important;
+  gap: 8px !important;
+}
+#room-view .cbar .rbtn, #room-view #vn-recording-bar .rbtn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
+.glass-pill-input {
+  height: 42px !important;
+  padding: 0 12px 0 16px !important;
+}
+
+/* Jarak Kartu & Header Halaman Utama */
+.hdr {
+  margin: 12px 16px 8px !important;
+  padding: 0 14px 0 20px !important;
+  height: 56px !important;
+}
+.pg {
+  padding: 10px 16px 108px !important;
+  gap: 14px !important;
+}
+.crd {
+  padding: 16px 18px !important;
+}
+
+/* ================= FLOATING TOP HEADER PILL & SPACED BOTTOM BAR ================= */
+#room-header {
+  width: calc(100% - 28px) !important;
+  margin: 12px 14px 6px !important;
+  border-radius: 28px !important;
+  padding: 10px 14px !important;
+  background: rgba(20, 22, 28, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+#room-view .cbar, #room-view #vn-recording-bar {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 16px 14px !important;
+  gap: 10px !important;
+  background: rgba(14, 16, 20, 0.68) !important;
+  backdrop-filter: blur(24px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+#room-view .cbar .rbtn, #room-view #vn-recording-bar .rbtn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+}
+
+.glass-pill-input {
+  height: 42px !important;
+  padding: 0 14px 0 16px !important;
+}
+
+/* ================= iOS SF PRO DISPLAY BOLD TYPOGRAPHY ================= */
+* {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.25px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .hdr h1, #room-name, .btn, .rm-item, #notif-title, #pm-name, #story-user, #call-peer-name {
+  font-weight: 800 !important;
+  letter-spacing: -0.45px !important;
+}
+
+.bbl {
+  font-weight: 600 !important;
+  letter-spacing: -0.15px !important;
+}
+
+.mt, .tab, #room-sub {
+  font-weight: 700 !important;
+}
+
+input::placeholder {
+  font-weight: 600 !important;
+}
+</style>
+<style id="ios26-alive-motion">
+/* ================= iOS 26 FULL INTERFACE SPRING MOTION (60FPS ZERO-LAG) ================= */
+:root {
+  --ios26-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios26-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* 1. Transisi Masuk Halaman & Kartu Berurutan (Staggered Spring) */
+@keyframes ios26PageEnter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.pg.act {
+  animation: ios26PageEnter 0.38s var(--ios26-ease) both !important;
+}
+.pg.act .crd:nth-child(1) { animation: ios26PageEnter 0.36s var(--ios26-ease) 0.02s both; }
+.pg.act .crd:nth-child(2) { animation: ios26PageEnter 0.36s var(--ios26-ease) 0.06s both; }
+.pg.act .crd:nth-child(3) { animation: ios26PageEnter 0.36s var(--ios26-ease) 0.10s both; }
+.pg.act .crd:nth-child(4) { animation: ios26PageEnter 0.36s var(--ios26-ease) 0.14s both; }
+.pg.act .crd:nth-child(5) { animation: ios26PageEnter 0.36s var(--ios26-ease) 0.18s both; }
+
+/* 2. Sentuhan Membal Fisik pada Kartu, Tombol, Avatar & Item Menu */
+.crd, .btn, .rbtn, .cbtn, .rm-item, .av, .bdg {
+  transition: transform 0.32s var(--ios26-spring), opacity 0.2s ease, background-color 0.22s ease !important;
+}
+.crd:active { transform: scale3d(0.975, 0.975, 1) !important; }
+.btn:active, .rbtn:active, .cbtn:active, .bdg:active { transform: scale3d(0.91, 0.91, 1) !important; }
+.rm-item:active { transform: scale3d(0.97, 0.97, 1) !important; background-color: rgba(255,255,255,0.12) !important; }
+
+/* 3. Animasi Buka & Tutup Ruang Obrolan (iOS Navigation Push/Pop) */
+@keyframes ios26SlideInRight {
+  from { opacity: 0.4; transform: translate3d(100%, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ios26SlideOutRight {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(100%, 0, 0); }
+}
+#room-view.opening { animation: ios26SlideInRight 0.38s var(--ios26-ease) both !important; }
+#room-view.closing { animation: ios26SlideOutRight 0.30s var(--ios26-ease) both !important; }
+
+/* 4. Animasi Spring Pop pada Semua Jendela Modal, Menu Titik Tiga, Kamera & Long-Press */
+@keyframes ios26SheetPop {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale3d(0.93, 0.93, 1); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+@keyframes ios26MenuDrop {
+  from { opacity: 0; transform: translate3d(8px, -10px, 0) scale3d(0.88, 0.88, 1); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+@keyframes ios26CamOpen {
+  from { opacity: 0; transform: scale3d(1.06, 1.06, 1); }
+  to   { opacity: 1; transform: scale3d(1, 1, 1); }
+}
+
+#profile-modal[style*="flex"] .lbox,
+#friends-modal[style*="flex"] > div,
+#story-modal[style*="flex"] > div,
+#social-modal[style*="flex"] .lbox,
+#media-modal[style*="flex"] > div {
+  animation: ios26SheetPop 0.38s var(--ios26-spring) both !important;
+}
+
+#room-menu-overlay[style*="block"] #room-menu-card {
+  transform-origin: top right;
+  animation: ios26MenuDrop 0.30s var(--ios26-spring) both !important;
+}
+
+#plus-menu-overlay[style*="block"] > div {
+  transform-origin: bottom left;
+  animation: ios26SheetPop 0.28s var(--ios26-spring) both !important;
+}
+
+#ios-cam-modal[style*="flex"] {
+  animation: ios26CamOpen 0.32s var(--ios26-ease) both !important;
+}
+
+#ios-context-overlay[style*="flex"] > div {
+  animation: ios26SheetPop 0.32s var(--ios26-spring) both !important;
+}
+
+/* 5. Tombol Kirim Pesan & Kotak Balas Membal Masuk */
+#btn-send[style*="flex"], #reply-preview[style*="flex"], #vn-recording-bar[style*="flex"] {
+  animation: ios26SheetPop 0.28s var(--ios26-spring) both !important;
+}
+
+/* 6. Ikon Pil Navigasi Bawah Membal Lembut Saat Aktif */
+.tab svg {
+  transition: transform 0.34s var(--ios26-spring), stroke 0.22s ease !important;
+}
+.tab.act svg {
+  transform: translate3d(0, -1.5px, 0) scale3d(1.12, 1.12, 1) !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>
-<div id="login"><div class="lbox"><h2 style="font-size:22px;margin-bottom:8px">GlintChat</h2><p style="font-size:13px;opacity:.7;margin-bottom:18px;font-weight:600">Masukkan username unik.</p><input id="iu" class="inp" placeholder="Contoh: melisa24" style="text-align:center"><button class="btn" onclick="su()">Masuk</button></div></div>
+<div id="login">
+  <div class="lbox" style="max-width:350px;position:relative">
+    <button id="btn-login-back" type="button" onclick="batalGantiAkun()" title="Kembali" style="display:flex;position:absolute;top:16px;left:16px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;align-items:center;justify-content:center;cursor:pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div style="font-size:24px;font-weight:800;margin-bottom:4px">GlintChat</div>
+    <div id="auth-sub" style="font-size:12.5px;opacity:.65;margin-bottom:16px">Masuk dengan username &amp; password</div>
 
-<!-- iOS FLOATING GLASS NOTIFICATION BANNER -->
-<div id="ios-notif-banner" onclick="klikNotifBanner()" style="display:none;position:fixed;top:calc(env(safe-area-inset-top,8px) + 10px);left:50%;transform:translate3d(-50%,-130%,0);width:92%;max-width:410px;z-index:100000;background:rgba(22,24,30,0.88);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);border:1px solid rgba(255,255,255,0.28);border-radius:26px;padding:11px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 16px 38px rgba(0,0,0,0.8);align-items:center;gap:12px;cursor:pointer;transition:transform 0.42s cubic-bezier(0.22,1,0.36,1)">
-  <div id="notif-av" class="av" style="width:40px;height:40px;font-size:16px">G</div>
-  <div style="flex:1;overflow:hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span id="notif-title" style="font-size:14px;font-weight:800;color:#fff">@user</span>
-      <span style="font-size:10px;opacity:.6;font-weight:600">sekarang</span>
+    <div style="display:flex;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:20px;padding:3px;margin-bottom:14px">
+      <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" style="flex:1;height:34px;border-radius:17px;border:none;background:rgba(255,255,255,0.18);color:#fff;font-size:13px;font-weight:800;cursor:pointer">Masuk</button>
+      <button type="button" id="tab-auth-reg" onclick="setAuthMode('register')" style="flex:1;height:34px;border-radius:17px;border:none;background:transparent;color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;cursor:pointer">Daftar Baru</button>
     </div>
-    <div id="notif-body" style="font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">Pesan baru</div>
+
+    <input id="iu" class="inp" placeholder="Username (contoh: rehan24)" autocomplete="username" style="margin-bottom:10px">
+    <input id="ipw" type="password" class="inp" placeholder="Kata sandi (min. 8 karakter + angka &amp; simbol)" oninput="cekKekuatanSandiIG()" autocomplete="current-password">
+    <div id="ig-pw-rules" style="display:none;text-align:left;font-size:11.5px;margin-top:8px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);line-height:1.5">
+      <div id="rule-len" style="color:#fca5a5">✗ Minimal 8 karakter</div>
+      <div id="rule-mix" style="color:#fca5a5">✗ Kombinasi huruf &amp; angka</div>
+      <div id="rule-sym" style="color:#fca5a5">✗ Mengandung simbol (!@#$%^&amp;*)</div>
+    </div>
+    <div id="auth-err" style="display:none;color:#ff6961;font-size:12px;margin-top:8px;font-weight:700"></div>
+    <div id="saved-accounts-box" style="display:none;margin-top:12px;text-align:left">
+      <div style="font-size:11px;opacity:.6;margin-bottom:6px;padding-left:4px">AKUN TERSIMPAN DI PERANGKAT INI</div>
+      <div id="saved-accounts-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+
+        <button id="btn-auth-submit" class="btn" onclick="submitAuth()" style="background:var(--accent-color, #0A84FF) !important;margin-top:14px">Masuk</button>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px;opacity:.45;font-size:11px">
+      <div style="flex:1;height:1px;background:#fff"></div>
+      <span>ATAU LANJUTKAN DENGAN</span>
+      <div style="flex:1;height:1px;background:#fff"></div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button type="button" onclick="bukaSocialLogin('google')" class="btn" style="margin-top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;background:rgba(255,255,255,0.10) !important">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg><span>Google</span>
+      </button>
+      <button type="button" onclick="bukaSocialLogin('facebook')" class="btn" style="margin-top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;background:rgba(255,255,255,0.10) !important">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg><span>Facebook</span>
+      </button>
+    </div>
   </div>
 </div>
+
 <div class="hdr" id="main-hdr">
   <h1 id="ht">Beranda</h1>
   <div class="bdg"><div class="av" id="hdr-av" style="width:24px;height:24px;font-size:12px">U</div><span id="bu">@user</span></div>
@@ -1444,6 +1147,7 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
     <div id="threads" style="display:flex;flex-direction:column;gap:8px;padding-bottom:90px"></div>
   </div>
   <div id="room-view" style="display:none;flex-direction:column;flex:1;height:100%">
+    <div id="chat-parallax-bg"></div>
     <div id="room-header" class="crd" style="position:sticky;top:0;z-index:50;padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border-radius:28px;flex-shrink:0;cursor:pointer">
       <div class="av" id="room-av" style="width:38px;height:38px;font-size:16px;flex-shrink:0">T</div>
       <div style="flex:1;min-width:0;overflow:hidden">
@@ -1466,18 +1170,18 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
       <div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span style="opacity:.65">Membalas: </span><span id="reply-text"></span></div>
       <button onclick="batalReply()" style="background:none;border:none;color:#fff;font-size:14px;margin-left:8px;cursor:pointer">✕</button>
     </div>
-    <div class="cbar" style="background:transparent !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;padding:2px 0 !important;gap:6px !important;width:100% !important">
+    <div class="cbar" style="padding:2px 0 !important;gap:6px !important;width:100% !important">
       <button class="rbtn" onclick="togglePlusMenu()" title="Menu" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
       <div class="glass-pill-input" style="flex:1;min-width:0;height:40px;display:flex;align-items:center;border-radius:22px;padding:0 10px 0 14px">
         <input id="ip" placeholder="Ketik pesan" oninput="cekInputChat();laporKetik()" style="flex:1;min-width:0;width:100%;background:transparent;border:none;color:#fff;outline:none;font-size:14.5px;font-weight:600">
         <span onclick="sisipEmojiCepat()" style="display:flex;align-items:center;cursor:pointer;margin-left:6px;flex-shrink:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/></svg></span>
       </div>
       <input type="file" id="file-chat" accept="image/*" style="display:none" onchange="kirimFoto(event)">
-      <button id="btn-cam" class="rbtn" onclick="document.getElementById('file-chat').click()" title="Kamera" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+      <button id="btn-cam" class="rbtn" onclick="bukaKameraIOS()" title="Kamera" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
       <button id="btn-vn" class="rbtn glass-emerald-btn" onclick="mulaiRekamVN()" title="Voice Note" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
       <button id="btn-send" class="rbtn glass-emerald-btn" onclick="kt()" title="Kirim" style="display:none;width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
     </div>
-    <div id="vn-recording-bar" class="cbar" style="display:none;background:transparent !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;padding:2px 0 !important;gap:6px !important;width:100% !important">
+    <div id="vn-recording-bar" class="cbar" style="display:none;padding:2px 0 !important;gap:6px !important;width:100% !important">
       <button class="rbtn" onclick="batalRekamVN()" title="Batal" style="width:38px;height:38px;min-width:38px;padding:0;flex-shrink:0;background:rgba(239,68,68,0.22) !important;border-color:rgba(248,113,113,0.45) !important"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       <div class="glass-pill-input" style="flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:space-between;border-radius:22px;padding:0 14px">
         <div style="display:flex;align-items:center;gap:8px">
@@ -1528,7 +1232,7 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
     <div style="display:flex;gap:8px">
       <input id="inp-status" class="inp" placeholder="Tulis cerita hari ini...">
       <input type="file" id="file-status" accept="image/*" style="display:none" onchange="uploadStatusFoto(event)">
-      <button class="rbtn" onclick="document.getElementById('file-status').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+      <button id="btn-status-cam" onclick="bukaKameraIOS('status')" class="rbtn" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
       <button class="rbtn" onclick="postStatusTeks()" style="background:#0A84FF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
     </div>
   </div>
@@ -1566,22 +1270,20 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
     </div>
     <div style="width:100%;margin-top:16px;text-align:left">
       <div style="font-size:11px;opacity:.6;margin:0 0 8px 8px">TEMA AKSEN LIQUID GLASS</div>
-      <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,.05);border-radius:22px;border:1px solid rgba(255,255,255,.14)">
-        <button onclick="pilihTema('blue')" title="Ocean Blue" style="width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#0A84FF,#2563eb);cursor:pointer"></button>
-        <button onclick="pilihTema('emerald')" title="Emerald Mint" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#10b981,#059669);cursor:pointer"></button>
-        <button onclick="pilihTema('purple')" title="Amethyst Purple" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#a855f7,#7c3aed);cursor:pointer"></button>
-        <button onclick="pilihTema('rose')" title="Sunset Rose" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#f43f5e,#e11d48);cursor:pointer"></button>
-        <button onclick="pilihTema('clear')" title="Pure Crystal" style="width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,.12));cursor:pointer"></button>
+      <div id="theme-picker-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,.05);border-radius:22px;border:1px solid rgba(255,255,255,.14);position:relative;z-index:20">
+        <button type="button" class="th-dot" data-th="blue" style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#0A84FF,#2563eb);cursor:pointer;pointer-events:auto"></button>
+        <button type="button" class="th-dot" data-th="emerald" style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#10b981,#059669);cursor:pointer;pointer-events:auto"></button>
+        <button type="button" class="th-dot" data-th="purple" style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#a855f7,#7c3aed);cursor:pointer;pointer-events:auto"></button>
+        <button type="button" class="th-dot" data-th="rose" style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#f43f5e,#e11d48);cursor:pointer;pointer-events:auto"></button>
+        <button type="button" class="th-dot" data-th="clear" style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#6b7280,#374151);cursor:pointer;pointer-events:auto"></button>
       </div>
     </div>
-    <input type="file" id="file-av" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
-    <button class="btn" onclick="document.getElementById('file-av').click()">Ubah Foto Profil</button>
-    <button class="btn" onclick="hapusAvatar()" style="background:rgba(255,255,255,.08);margin-top:8px;font-size:13px">Hapus Foto (Gunakan Huruf)</button>
     <input type="file" id="file-wp" accept="image/*" style="display:none" onchange="gantiWallpaper(event)">
     <button class="btn" onclick="document.getElementById('file-wp').click()" style="margin-top:10px">Pilih Custom Wallpaper</button>
     <button class="btn" onclick="hapusWallpaper()" style="background:rgba(255,255,255,.08);margin-top:8px;font-size:13px">Reset Wallpaper (Hitam Polos)</button>
-    <button class="btn" onclick="gu()" style="background:rgba(239,68,68,.35);margin-top:16px">Ganti Username</button>
-  </div>
+    <button class="btn" onclick="gu()" class=\"btn accent-setelan-btn\" style=\"background:var(--accent-glass) !important;border:1px solid var(--accent-border) !important;color:#ffffff !important;margin-top:16px\">Ganti Username</button>
+  
+    <button id="btn-real-logout" type="button" class="btn" onclick="gu()" class=\"btn accent-setelan-btn\" style=\"background:var(--accent-glass) !important;border:1px solid var(--accent-border) !important;color:#ffffff !important;margin-top:10px\">Keluar Akun (Logout)</button></div>
 </div>
 
 <div class="dock" id="main-dock"><div class="pill"><div class="pill-slider" id="pill-slider"></div>
@@ -1635,26 +1337,7 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
     <div id="ctx-btn-delete" style="padding:13px 18px;font-size:14px;font-weight:800;color:#ff453a;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>Hapus</span><span>🗑️</span></div>
   </div>
 </div>
-<div id="room-menu-overlay" onclick="tutupRoomMenu()">
-  <div id="room-menu-card" onclick="event.stopPropagation()">
-    <!-- Halaman Menu 1 -->
-    <div id="rm-page-1">
-      <div class="rm-item" onclick="aksiMenuChat('kontak')"><span>Lihat kontak</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('cari')"><span>Cari</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('media')"><span>Media &amp; foto</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('mute')"><span id="rm-mute-lbl">Senyapkan notifikasi</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('temp')"><span id="rm-temp-lbl">Pesan sementara</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('tema')"><span>Tema obrolan</span></div>
-      <div class="rm-item" onclick="bukaSubMenuLainnya()"><span>Lainnya</span><span style="opacity:.7">▶</span></div>
-    </div>
-    <!-- Halaman Menu 2 (Submenu Lainnya) -->
-    <div id="rm-page-2" style="display:none">
-      <div class="rm-item" onclick="kembaliMenuUtama()" style="background:rgba(255,255,255,0.06)"><span style="opacity:.75">◀ Kembali</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('bersihkan')"><span>Bersihkan obrolan</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('ekspor')"><span>Ekspor obrolan</span></div>
-      <div class="rm-item" onclick="aksiMenuChat('blokir')" style="color:#ff453a"><span id="rm-block-lbl">Blokir</span></div>
-    </div>
-  </div>
+
 </div>
 
 <!-- Modal Galeri Media Obrolan -->
@@ -1663,11 +1346,244 @@ setInterval(()=>{ loadFollows(); muatStatus(); pantauCall(); }, 3000);
   <div id="media-grid" onclick="event.stopPropagation()" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start"></div>
 </div>
 <div id="plus-menu-overlay" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px)">
-  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
+  <div onclick="event.stopPropagation()" style="position:fixed;bottom:74px;left:14px;width:210px;background:rgba(24,26,32,0.74);backdrop-filter:blur(32px) saturate(280%);-webkit-backdrop-filter:blur(32px) saturate(280%);border:1px solid rgba(255,255,255,0.26);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 18px 42px rgba(0,0,0,0.8);overflow:hidden;animation:iosReplyIn 0.24s cubic-bezier(0.22,1,0.36,1) forwards">
     <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';document.getElementById('file-chat').click()"><span>📷 Kirim Foto</span></div>
     <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';kl()"><span>📍 Kirim Lokasi GPS</span></div>
     <div class="rm-item" onclick="document.getElementById('plus-menu-overlay').style.display='none';tutupChat()" style="color:#fca5a5"><span>← Kembali ke Chat</span></div>
   </div>
 </div>
-<script src="static/app.js?v=73"></script>
+<div id="social-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.78);backdrop-filter:blur(26px);align-items:center;justify-content:center;padding:24px">
+  <div class="lbox" onclick="event.stopPropagation()" style="max-width:340px;position:relative">
+    <button type="button" onclick="document.getElementById('social-modal').style.display='none'" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,0.14);color:#fff;font-size:14px;cursor:pointer">✕</button>
+    <div id="soc-title" style="font-size:18px;font-weight:800;margin-bottom:4px">Masuk dengan Google</div>
+    <div style="font-size:12px;opacity:.65;margin-bottom:14px">Masukkan email akun &amp; username unikmu</div>
+    <input id="soc-email" type="email" class="inp" placeholder="Email Google / Facebook" style="margin-bottom:10px">
+    <input id="soc-user" class="inp" placeholder="Pilih @username unik (tidak boleh sama)">
+    <div id="soc-err" style="display:none;color:#ff6961;font-size:12px;margin-top:8px;font-weight:700"></div>
+    <button id="soc-btn-go" type="button" class="btn" onclick="prosesSocialLogin()" style="background:var(--accent-color, #0A84FF) !important;margin-top:14px">Lanjutkan</button>
+  </div>
+</div>
+<script src="static/app.js?v=110"></script>
+<script id="auth-standalone">
+(function(){
+  var mode = "login";
+  var socProv = "google";
+
+  function getSavedList(){
+    try{ return JSON.parse(localStorage.getItem("glint_saved_accounts") || "[]"); }catch(e){ return []; }
+  }
+
+  function simpanKeDaftarAkun(uname){
+    if(!uname) return;
+    var list = getSavedList().filter(function(x){ return x !== uname; });
+    list.unshift(uname);
+    localStorage.setItem("glint_saved_accounts", JSON.stringify(list.slice(0, 5)));
+    renderDaftarAkunTersimpan();
+  }
+
+  window.hapusAkunTersimpan = function(ev, uname){
+    ev.stopPropagation();
+    var list = getSavedList().filter(function(x){ return x !== uname; });
+    localStorage.setItem("glint_saved_accounts", JSON.stringify(list));
+    renderDaftarAkunTersimpan();
+  };
+
+  window.loginCepatAkun = function(uname){
+    masukKeBeranda(uname);
+  };
+
+  function renderDaftarAkunTersimpan(){
+    var box = document.getElementById("saved-accounts-box");
+    var listEl = document.getElementById("saved-accounts-list");
+    if(!box || !listEl) return;
+    var list = getSavedList();
+    if(!list.length){
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    listEl.innerHTML = "";
+    list.forEach(function(u){
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);cursor:pointer";
+      row.innerHTML = "<div style=\"display:flex;align-items:center;gap:10px\"><div style=\"width:30px;height:30px;border-radius:50%;background:var(--accent-color,#0A84FF);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800\">" + u.charAt(0).toUpperCase() + "</div><div><div style=\"font-size:13.5px;font-weight:800\">@" + u + "</div><div style=\"font-size:10.5px;opacity:.65\">Ketuk untuk masuk cepat</div></div></div><button type=\"button\" onclick=\"hapusAkunTersimpan(event,'" + u + "')\" style=\"width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;cursor:pointer\">✕</button>";
+      row.onclick = function(){ window.loginCepatAkun(u); };
+      listEl.appendChild(row);
+    });
+  }
+
+  function validasiSandiIG(pw){
+    var okLen = pw.length >= 8;
+    var okMix = /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
+    var okSym = /[^A-Za-z0-9]/.test(pw);
+    return { ok: (okLen && okMix && okSym), len: okLen, mix: okMix, sym: okSym };
+  }
+
+  window.cekKekuatanSandiIG = function(){
+    var rulesBox = document.getElementById("ig-pw-rules");
+    if(!rulesBox) return;
+    if(mode !== "register"){
+      rulesBox.style.display = "none";
+      return;
+    }
+    rulesBox.style.display = "block";
+    var pw = (document.getElementById("ipw").value || "");
+    var st = validasiSandiIG(pw);
+    var rLen = document.getElementById("rule-len");
+    var rMix = document.getElementById("rule-mix");
+    var rSym = document.getElementById("rule-sym");
+    if(rLen){ rLen.innerText = (st.len ? "✓ " : "✗ ") + "Minimal 8 karakter"; rLen.style.color = st.len ? "#4ade80" : "#fca5a5"; }
+    if(rMix){ rMix.innerText = (st.mix ? "✓ " : "✗ ") + "Kombinasi huruf & angka"; rMix.style.color = st.mix ? "#4ade80" : "#fca5a5"; }
+    if(rSym){ rSym.innerText = (st.sym ? "✓ " : "✗ ") + "Mengandung simbol (!@#$%^&*)"; rSym.style.color = st.sym ? "#4ade80" : "#fca5a5"; }
+  };
+
+  function masukKeBeranda(uname){
+    localStorage.setItem("glint_saved_user", uname);
+    localStorage.setItem("glint_prev_user", uname);
+    simpanKeDaftarAkun(uname);
+    if(typeof U !== "undefined") U = uname;
+    var lg = document.getElementById("login");
+    if(lg) lg.style.setProperty("display", "none", "important");
+    var sm = document.getElementById("social-modal");
+    if(sm) sm.style.setProperty("display", "none", "important");
+    if(typeof init === "function") init();
+  }
+
+  window.setAuthMode = function(m){
+    mode = m;
+    var bL = document.getElementById("tab-auth-login");
+    var bR = document.getElementById("tab-auth-reg");
+    var btn = document.getElementById("btn-auth-submit");
+    var sub = document.getElementById("auth-sub");
+    var err = document.getElementById("auth-err");
+    if(err) err.style.display = "none";
+    if(m === "login"){
+      if(bL){ bL.style.background = "rgba(255,255,255,0.22)"; bL.style.color = "#fff"; }
+      if(bR){ bR.style.background = "transparent"; bR.style.color = "rgba(255,255,255,0.6)"; }
+      if(btn) btn.innerText = "Masuk";
+      if(sub) sub.innerText = "Masuk dengan username & kata sandi";
+      var rb = document.getElementById("ig-pw-rules");
+      if(rb) rb.style.display = "none";
+    } else {
+      if(bR){ bR.style.background = "rgba(255,255,255,0.22)"; bR.style.color = "#fff"; }
+      if(bL){ bL.style.background = "transparent"; bL.style.color = "rgba(255,255,255,0.6)"; }
+      if(btn) btn.innerText = "Buat Akun Baru";
+      if(sub) sub.innerText = "Username unik & sandi kuat ala Instagram";
+      window.cekKekuatanSandiIG();
+    }
+  };
+
+  window.submitAuth = async function(){
+    var uInp = document.getElementById("iu");
+    var pInp = document.getElementById("ipw");
+    var err = document.getElementById("auth-err");
+    var btn = document.getElementById("btn-auth-submit");
+    if(!uInp || !pInp) return;
+
+    var u = uInp.value.trim().replace(/^@+/, "").toLowerCase();
+    var pw = pInp.value.trim();
+    if(!u || !pw){
+      if(err){ err.innerText = "Username dan kata sandi wajib diisi!"; err.style.display = "block"; }
+      return;
+    }
+
+    if(mode === "register"){
+      var st = validasiSandiIG(pw);
+      if(!st.ok){
+        if(err){ err.innerText = "Kata sandi harus min. 8 karakter serta gabungan huruf, angka, dan simbol!"; err.style.display = "block"; }
+        window.cekKekuatanSandiIG();
+        return;
+      }
+    }
+
+    if(err) err.style.display = "none";
+    if(btn){ btn.innerText = "Memproses..."; btn.disabled = true; }
+
+    try{
+      var url = (mode === "register") ? "/api/register" : "/api/login";
+      var r = await fetch(url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: u, password: pw})
+      });
+      var res = await r.json();
+      if(res && res.status === "sukses"){
+        masukKeBeranda(res.username);
+      } else if(err){
+        err.innerText = (res && res.pesan) ? res.pesan : "Gagal masuk akun.";
+        err.style.display = "block";
+      }
+    }catch(e){
+      if(err){ err.innerText = "Server belum merespons, coba lagi."; err.style.display = "block"; }
+    }finally{
+      if(btn){
+        btn.disabled = false;
+        btn.innerText = (mode === "register") ? "Buat Akun Baru" : "Masuk";
+      }
+    }
+  };
+
+  window.batalGantiAkun = function(){
+    if(mode === "register"){
+      window.setAuthMode("login");
+      return;
+    }
+    var prev = localStorage.getItem("glint_prev_user") || "";
+    if(prev){
+      masukKeBeranda(prev);
+    } else {
+      var err = document.getElementById("auth-err");
+      if(err){ err.innerText = "Silakan masuk atau daftar akun terlebih dahulu."; err.style.display = "block"; }
+    }
+  };
+
+  window.bukaSocialLogin = function(prov){
+    socProv = prov;
+    var t = document.getElementById("soc-title");
+    var err = document.getElementById("soc-err");
+    if(t) t.innerText = (prov === "facebook") ? "Lanjutkan dengan Facebook" : "Lanjutkan dengan Google";
+    if(err) err.style.display = "none";
+    var sm = document.getElementById("social-modal");
+    if(sm) sm.style.setProperty("display", "flex", "important");
+  };
+
+  window.prosesSocialLogin = async function(){
+    var em = (document.getElementById("soc-email").value || "").trim().toLowerCase();
+    var un = (document.getElementById("soc-user").value || "").trim().replace(/^@+/, "").toLowerCase();
+    var err = document.getElementById("soc-err");
+    var btn = document.getElementById("soc-btn-go");
+    if(!em){
+      if(err){ err.innerText = "Masukkan email terlebih dahulu!"; err.style.display = "block"; }
+      return;
+    }
+    if(err) err.style.display = "none";
+    if(btn){ btn.innerText = "Memproses..."; btn.disabled = true; }
+    try{
+      var r = await fetch("/api/social_auth", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({provider: socProv, email: em, username: un})
+      });
+      var res = await r.json();
+      if(res && res.status === "sukses"){
+        masukKeBeranda(res.username);
+      } else if(err){
+        err.innerText = (res && res.pesan) ? res.pesan : "Gagal login sosial.";
+        err.style.display = "block";
+      }
+    }catch(e){
+      if(err){ err.innerText = "Gagal terhubung ke server."; err.style.display = "block"; }
+    }finally{
+      if(btn){ btn.disabled = false; btn.innerText = "Lanjutkan"; }
+    }
+  };
+
+  renderDaftarAkunTersimpan();
+  var saved = localStorage.getItem("glint_saved_user");
+  if(saved){
+    masukKeBeranda(saved);
+  }
+})();
+</script>
+<script src="static/features.js?v=20"></script>
 </body></html>

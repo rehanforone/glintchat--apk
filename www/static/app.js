@@ -5,6 +5,48 @@ window.fetch = async function(url, opts={}) {
   const body = opts.body ? JSON.parse(opts.body) : {};
   const cleanUrl = String(url).split("?")[0];
 
+  if(cleanUrl === "/api/register") {
+    let u = (body.username || "").trim().replace(/^@+/, "").toLowerCase();
+    let pw = String(body.password || "").trim();
+    if(u.length < 3) return new Response(JSON.stringify({status:"gagal", pesan:"Username minimal 3 huruf!"}));
+    if(pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw)) {
+      return new Response(JSON.stringify({status:"gagal", pesan:"Sandi min. 8 karakter & wajib kombinasi huruf, angka, dan simbol!"}));
+    }
+    let r = await _origFetch(`${DB}/users/${u}.json`).then(x=>x.json()).catch(()=>null);
+    if(r !== null) return new Response(JSON.stringify({status:"gagal", pesan:`Username @${u} sudah dipakai! Gunakan username lain.`}));
+    let acc = {username:u, password_hash:btoa(pw), avatar:"", bio:""};
+    await _origFetch(`${DB}/users/${u}.json`, {method:"PUT", body:JSON.stringify(acc)});
+    return new Response(JSON.stringify({status:"sukses", username:u, avatar:""}));
+  }
+  if(cleanUrl === "/api/login") {
+    let u = (body.username || "").trim().replace(/^@+/, "").toLowerCase();
+    let pw = String(body.password || "").trim();
+    let r = await _origFetch(`${DB}/users/${u}.json`).then(x=>x.json()).catch(()=>null);
+    if(!r) return new Response(JSON.stringify({status:"gagal", pesan:`Akun @${u} belum terdaftar! Silakan daftar dulu.`}));
+    let saved = (typeof r === "object") ? (r.password_hash || "") : "";
+    if(!saved) {
+      await _origFetch(`${DB}/users/${u}.json`, {method:"PATCH", body:JSON.stringify({password_hash:btoa(pw)})});
+    } else if(saved !== btoa(pw)) {
+      return new Response(JSON.stringify({status:"gagal", pesan:"Kata sandi salah! Coba periksa kembali."}));
+    }
+    let av = (typeof r === "object") ? (r.avatar || "") : (typeof r === "string" ? r : "");
+    return new Response(JSON.stringify({status:"sukses", username:u, avatar:av}));
+  }
+  if(cleanUrl === "/api/social_auth") {
+    let em = (body.email || "").trim().toLowerCase();
+    let u = (body.username || "").trim().replace(/^@+/, "").toLowerCase();
+    let all = await _origFetch(`${DB}/users.json`).then(x=>x.json()).catch(()=>({})) || {};
+    for(let [k, v] of Object.entries(all)) {
+      if(v && typeof v === "object" && (v.social_email || "").toLowerCase() === em) {
+        return new Response(JSON.stringify({status:"sukses", username:k, avatar:v.avatar||""}));
+      }
+    }
+    if(u.length < 3) return new Response(JSON.stringify({status:"gagal", pesan:"Buat username unik (min. 3 huruf) untuk akun baru ini!"}));
+    if(all[u]) return new Response(JSON.stringify({status:"gagal", pesan:`Username @${u} sudah dipakai! Pilih username lain.`}));
+    let acc = {username:u, social_provider:body.provider||"google", social_email:em, avatar:"", bio:""};
+    await _origFetch(`${DB}/users/${u}.json`, {method:"PUT", body:JSON.stringify(acc)});
+    return new Response(JSON.stringify({status:"sukses", username:u, avatar:""}));
+  }
   if(cleanUrl === "/api/set_user") {
     let u = (body.username || "").trim().toLowerCase();
     let r = await _origFetch(`${DB}/users/${u}.json`).then(x=>x.json()).catch(()=>null);
@@ -20,52 +62,39 @@ window.fetch = async function(url, opts={}) {
   if(cleanUrl === "/api/users") {
     let r = await _origFetch(`${DB}/users.json`).then(x=>x.json()).catch(()=>({}));
     let out = {};
-    if(r && typeof r === "object") {
-      Object.entries(r).forEach(([k, v]) => {
-        let uname = k.trim().toLowerCase();
-        if(!uname) return;
-        if(typeof v === "string") out[uname] = v;
-        else if(v && typeof v === "object") out[uname] = v.avatar || "";
-        else out[uname] = "";
-      });
-    }
+    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => {
+      let un = k.trim().toLowerCase();
+      if(un) out[un] = (typeof v === "string") ? v : ((v && v.avatar) || "");
+    });
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/bio") {
     if(opts.method === "POST") {
-      let u = (body.username || "").trim().toLowerCase();
-      await _origFetch(`${DB}/users/${u}.json`, {method:"PATCH", body:JSON.stringify({bio:body.bio})});
+      await _origFetch(`${DB}/users/${body.username}.json`, {method:"PATCH", body:JSON.stringify({bio:body.bio})});
       return new Response(JSON.stringify({status:"sukses"}));
     }
     let r = await _origFetch(`${DB}/users.json`).then(x=>x.json()).catch(()=>({}));
     let bios = {};
-    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => { if(v && typeof v === "object" && v.bio !== undefined) bios[k.trim().toLowerCase()] = v.bio; });
+    if(r) Object.entries(r).forEach(([k, v]) => { if(v && typeof v === "object" && v.bio !== undefined) bios[k] = v.bio; });
     return new Response(JSON.stringify(bios));
   }
   if(cleanUrl === "/api/online") {
     let qs = new URLSearchParams(String(url).split("?")[1] || "");
-    let me = (qs.get("me") || "").trim().toLowerCase();
-    let off = qs.get("off") === "1";
-    if(me) {
-      let pObj = {ts: off ? 0 : (Date.now()/1000), jam: new Date().toTimeString().slice(0,5)};
-      await _origFetch(`${DB}/presence/${me}.json`, {method:"PUT", body:JSON.stringify(pObj)}).catch(()=>{});
-    }
+    let me = (qs.get("me") || "").trim().toLowerCase(), off = qs.get("off") === "1";
+    if(me) await _origFetch(`${DB}/presence/${me}.json`, {method:"PUT", body:JSON.stringify({ts:off?0:Date.now()/1000, jam:new Date().toTimeString().slice(0,5)})}).catch(()=>{});
     let r = await _origFetch(`${DB}/presence.json`).then(x=>x.json()).catch(()=>({}));
     let out = {}, now = Date.now()/1000;
-    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => {
-      if(v && typeof v === "object") out[k.trim().toLowerCase()] = {on: (v.ts > 0 && (now - v.ts) < 15), jam: v.jam || ""};
-    });
+    if(r) Object.entries(r).forEach(([k, v]) => { if(v && typeof v === "object") out[k] = {on:(v.ts>0&&(now-v.ts)<15), jam:v.jam||""}; });
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/typing") {
     if(opts.method === "POST") {
-      let key = `${body.me}->${body.to}`;
-      await _origFetch(`${DB}/typing/${encodeURIComponent(key)}.json`, {method:"PUT", body:JSON.stringify(body.typing ? Date.now()/1000 : 0)}).catch(()=>{});
+      await _origFetch(`${DB}/typing/${encodeURIComponent(body.me+"->"+body.to)}.json`, {method:"PUT", body:JSON.stringify(body.typing?Date.now()/1000:0)}).catch(()=>{});
       return new Response(JSON.stringify({ok:true}));
     }
     let r = await _origFetch(`${DB}/typing.json`).then(x=>x.json()).catch(()=>({}));
     let out = {}, now = Date.now()/1000;
-    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => { if(now - Number(v||0) < 5) out[decodeURIComponent(k)] = v; });
+    if(r) Object.entries(r).forEach(([k, v]) => { if(now-Number(v||0)<5) out[decodeURIComponent(k)] = v; });
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/kirim") {
@@ -88,25 +117,15 @@ window.fetch = async function(url, opts={}) {
   }
   if(cleanUrl === "/api/read") {
     let r = await _origFetch(`${DB}/pesan.json`).then(x=>x.json()).catch(()=>({}));
-    if(r && typeof r === "object") Object.entries(r).forEach(([k, m]) => {
-      if(m && m.pengirim === body.peer && m.penerima === body.me && !m.read) {
-        _origFetch(`${DB}/pesan/${k}.json`, {method:"PATCH", body:JSON.stringify({read:true})}).catch(()=>{});
-      }
-    });
+    if(r) Object.entries(r).forEach(([k, m]) => { if(m && m.pengirim===body.peer && m.penerima===body.me && !m.read) _origFetch(`${DB}/pesan/${k}.json`, {method:"PATCH", body:JSON.stringify({read:true})}).catch(()=>{}); });
     return new Response(JSON.stringify({ok:true}));
   }
   if(cleanUrl === "/api/lokasi") {
-    return new Promise(resolve => {
-      navigator.geolocation.getCurrentPosition(
-        pos => resolve(new Response(JSON.stringify({status:"sukses", link:`https://google.com{pos.coords.latitude},${pos.coords.longitude}`}))),
-        () => resolve(new Response(JSON.stringify({status:"gagal"})))
-      );
-    });
+    return new Promise(res => navigator.geolocation.getCurrentPosition(p=>res(new Response(JSON.stringify({status:"sukses", link:`https://google.com{p.coords.latitude},${p.coords.longitude}`}))), ()=>res(new Response(JSON.stringify({status:"gagal"})))));
   }
   if(cleanUrl === "/api/follows") {
     let r = await _origFetch(`${DB}/follows.json`).then(x=>x.json()).catch(()=>({}));
-    let out = {};
-    if(r && typeof r === "object") Object.entries(r).forEach(([k, v]) => out[decodeURIComponent(k)] = v);
+    let out = {}; if(r) Object.entries(r).forEach(([k, v]) => out[decodeURIComponent(k)] = v);
     return new Response(JSON.stringify(out));
   }
   if(cleanUrl === "/api/toggle_follow") {
@@ -126,30 +145,23 @@ window.fetch = async function(url, opts={}) {
     return new Response(JSON.stringify(r || {}));
   }
   if(cleanUrl.startsWith("/api/status/")) {
-    let parts = cleanUrl.split("/"), sid = parts[3];
-    if(opts.method === "DELETE") {
-      await _origFetch(`${DB}/status/${sid}.json`, {method:"DELETE"});
-      return new Response(JSON.stringify({status:"sukses"}));
-    }
-    if(parts[4] === "like") {
+    let pts = cleanUrl.split("/"), sid = pts[3];
+    if(opts.method === "DELETE") { await _origFetch(`${DB}/status/${sid}.json`, {method:"DELETE"}); return new Response(JSON.stringify({status:"sukses"})); }
+    if(pts[4] === "like") {
       let cur = await _origFetch(`${DB}/status/${sid}/likes/${body.user}.json`).then(x=>x.json()).catch(()=>false);
+
       await _origFetch(`${DB}/status/${sid}/likes/${body.user}.json`, {method:"PUT", body:JSON.stringify(!cur)});
       return new Response(JSON.stringify({status:"sukses"}));
     }
-    if(parts[4] === "comment") {
-      let cid = String(Date.now());
-      await _origFetch(`${DB}/status/${sid}/comments/${cid}.json`, {method:"PUT", body:JSON.stringify({user:body.user, teks:body.teks})});
+    if(pts[4] === "comment") {
+      await _origFetch(`${DB}/status/${sid}/comments/${Date.now()}.json`, {method:"PUT", body:JSON.stringify({user:body.user, teks:body.teks})});
       return new Response(JSON.stringify({status:"sukses"}));
     }
   }
   if(cleanUrl === "/api/call") {
     if(opts.method === "POST") {
-      if(body.id) {
-        await _origFetch(`${DB}/calls/${body.id}.json`, {method:"PATCH", body:JSON.stringify({status:body.status})});
-        return new Response(JSON.stringify({status:"sukses"}));
-      }
-      let cid = String(Date.now());
-      let c = {id:cid, caller:body.caller, callee:body.callee, mode:body.mode||"voice", status:"ringing", waktu:new Date().toTimeString().slice(0,5), ts:Date.now()/1000};
+      if(body.id) { await _origFetch(`${DB}/calls/${body.id}.json`, {method:"PATCH", body:JSON.stringify({status:body.status})}); return new Response(JSON.stringify({status:"sukses"})); }
+      let cid = String(Date.now()), c = {id:cid, caller:body.caller, callee:body.callee, mode:body.mode||"voice", status:"ringing", waktu:new Date().toTimeString().slice(0,5), ts:Date.now()/1000};
       await _origFetch(`${DB}/calls/${cid}.json`, {method:"PUT", body:JSON.stringify(c)});
       return new Response(JSON.stringify({status:"sukses", call:c}));
     }
@@ -159,7 +171,7 @@ window.fetch = async function(url, opts={}) {
   return _origFetch(url, opts);
 };
 
-let U = sessionStorage.getItem("lu") || "";
+let U = localStorage.getItem("glint_saved_user") || "";
 let USERS_MAP = {}, FOLLOWS_MAP = {}, ALL_STATUS = {}, BIOS_MAP = {};
 let AC = "", CUR_TAB = "beranda", VIEW_U = "", ACTIVE_STORY_ID = "";
 let CUR_REPLY = "", PICK_MSG_ID = "", PICK_MSG_TXT = "", LAST_TYPE = 0;
@@ -219,10 +231,10 @@ function su(){
   if(!inp) return;
   let v = inp.value.trim().replace(/^@+/,"").toLowerCase();
   if(!v) return alert("Isi username!");
-  U = v; sessionStorage.setItem("lu", U); init();
+  U = v; localStorage.setItem("glint_saved_user", U); init();
 }
 
-function gu(){ sessionStorage.removeItem("lu"); location.reload(); }
+function gu(){ localStorage.removeItem("glint_saved_user"); location.reload(); }
 
 function geserPil(tabEl){
   let sl = document.getElementById("pill-slider");
@@ -501,7 +513,39 @@ async function mp(){
   }catch(e){}
 }
 async function loadU(){try{let r=await fetch("/api/users").then(r=>r.json());if(r&&typeof r==="object")USERS_MAP=r;if(U){renderAv(document.getElementById("hdr-av"),U,USERS_MAP[U]);renderAv(document.getElementById("home-av"),U,USERS_MAP[U]);renderAv(document.getElementById("set-av"),U,USERS_MAP[U])}if(AC)renderAv(document.getElementById("room-av"),AC,USERS_MAP[AC]);cariUser()}catch(e){}}
-function cariUser(){ if(Object.keys(USERS_MAP||{}).length <= 1) loadU();let inp=document.getElementById("tu"),sl=document.getElementById("slist");if(!inp||!sl)return;let q=inp.value.trim().replace(/^@+/,"").toLowerCase();sl.innerHTML="";if(!q)return;let df=Object.keys(USERS_MAP||{}).filter(u=>u&&u!==U&&u.includes(q));df.forEach(u=>{let r=document.createElement("div");r.className="crd";r.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";let av=USERS_MAP[u]?`<img src="${USERS_MAP[u]}">`:u.charAt(0).toUpperCase();r.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px;background:${getAvBg(u)}">${av}</div><div style="flex:1"><div style="font-size:15px">@${u}</div></div><span>💬</span>`;r.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(u)};sl.appendChild(r)});if(q!==U&&!df.includes(q)){let rn=document.createElement("div");rn.className="crd";rn.style.cssText="padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";rn.innerHTML=`<div class="av" style="width:38px;height:38px;font-size:15px">${q.charAt(0).toUpperCase()}</div><div style="flex:1"><div style="font-size:15px">Chat dengan @${q}</div></div><span>➤</span>`;rn.onclick=()=>{inp.value="";sl.innerHTML="";bukaChat(q)};sl.appendChild(rn)}}
+async function cariUser(){
+  let inp = document.getElementById("tu"), sl = document.getElementById("slist");
+  if(!inp || !sl) return;
+  let q = inp.value.trim().replace(/^@+/,"").toLowerCase();
+  if(!q){ sl.innerHTML = ""; return; }
+
+  // Segarkan daftar pengguna dari server jika belum lengkap
+  try{
+    let res = await fetch("/api/users").then(r=>r.json());
+    if(res && typeof res === "object") Object.assign(USERS_MAP, res);
+  }catch(e){}
+
+  sl.innerHTML = "";
+  let allNames = new Set(Object.keys(USERS_MAP || {}));
+  let df = Array.from(allNames).filter(u => u && u !== U && u.includes(q));
+
+  df.forEach(u => {
+    let r = document.createElement("div"); r.className = "crd";
+    r.style.cssText = "padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";
+    let av = USERS_MAP[u] ? `<img src="${USERS_MAP[u]}">` : u.charAt(0).toUpperCase();
+    r.innerHTML = `<div class="av" style="width:38px;height:38px;font-size:15px;background:${getAvBg(u)}">${av}</div><div style="flex:1"><div style="font-size:15px">@${u}</div><div style="font-size:11px;opacity:.6">Pengguna terdaftar</div></div><span>💬</span>`;
+    r.onclick = () => { inp.value = ""; sl.innerHTML = ""; bukaChat(u); };
+    sl.appendChild(r);
+  });
+
+  if(q !== U && !df.includes(q)){
+    let rn = document.createElement("div"); rn.className = "crd";
+    rn.style.cssText = "padding:12px 16px;margin-bottom:0;cursor:pointer;display:flex;align-items:center;gap:12px";
+    rn.innerHTML = `<div class="av" style="width:38px;height:38px;font-size:15px;background:${getAvBg(q)}">${q.charAt(0).toUpperCase()}</div><div style="flex:1"><div style="font-size:15px">Mulai chat dengan @${q}</div><div style="font-size:11px;opacity:.6">Ketuk untuk membuka obrolan</div></div><span>➤</span>`;
+    rn.onclick = () => { inp.value = ""; sl.innerHTML = ""; bukaChat(q); };
+    sl.appendChild(rn);
+  }
+}
 function bukaDariSearch(){let inp=document.getElementById("tu");if(!inp)return;let q=inp.value.trim().replace(/^@+/,"").toLowerCase();if(!q||q===U)return;inp.value="";document.getElementById("slist").innerHTML="";bukaChat(q)}
 
 async function loadFollows(){try{FOLLOWS_MAP=await fetch("/api/follows").then(r=>r.json());if(VIEW_U&&document.getElementById("profile-modal").style.display==="flex")bukaProfil(VIEW_U)}catch(e){}}
@@ -521,7 +565,15 @@ const GLASS_THEMES = {
   rose:    { accent: "#F43F5E", meBg: "#9F1239" },
   clear:   { accent: "#4B5563", meBg: "#2C353D" }
 };
-function pilihTema(n){const t=GLASS_THEMES[n]||GLASS_THEMES.blue;localStorage.setItem("glint_theme",n);document.documentElement.style.setProperty("--accent-color",t.accent);document.documentElement.style.setProperty("--me-bubble-bg",t.meBg);document.documentElement.style.setProperty("--me-bubble-border",t.meBorder)}
+function pilihTema(n){
+  const t = GLASS_THEMES[n] || GLASS_THEMES.emerald;
+  localStorage.setItem("glint_theme", n);
+  document.documentElement.style.setProperty("--accent-color", t.accent);
+  document.documentElement.style.setProperty("--me-bubble-bg", t.meBg);
+  document.querySelectorAll(".bbl.me").forEach(el => el.style.setProperty("background", t.meBg, "important")); document.querySelectorAll(".accent-setelan-btn").forEach(b => { b.style.setProperty("background", t.glass, "important"); b.style.setProperty("border-color", t.border, "important"); });
+  let bs = document.getElementById("btn-send");
+  if(bs) bs.style.setProperty("background", t.accent, "important");
+}
 async function muatBio(){try{let r=await fetch("/api/bio").then(r=>r.json());if(r&&typeof r==="object")BIOS_MAP=r;if(U){let hb=document.getElementById("home-bio"),ib=document.getElementById("inp-bio");if(hb)hb.innerText=BIOS_MAP[U]||"Available on GlintChat";if(ib&&document.activeElement!==ib&&BIOS_MAP[U]!==undefined)ib.value=BIOS_MAP[U]}}catch(e){}}
 async function simpanBio(){let ib=document.getElementById("inp-bio");if(!ib||!U)return;let v=ib.value.trim();BIOS_MAP[U]=v;await fetch("/api/bio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:U,bio:v})});alert("Bio diperbarui!")}
 
@@ -730,353 +782,3 @@ terapkanWallpaper();
 init();
 setTimeout(()=>{let a=document.querySelector(".tab.act");if(a)geserPil(a)},120);
 setInterval(()=>{mp();loadU();loadFollows();muatStatus();pantauCall();muatBio();cekStatusRealtime()},2000);
-
-// ================= SISTEM NOTIFIKASI WHATSAPP iOS (DALAM & LUAR APLIKASI) =================
-let NOTIF_READY = false, KNOWN_MSG_STATE = {}, KNOWN_CALL_STATE = {}, NOTIF_PEER = "", NOTIF_HIDE_TIMER = null;
-
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("/static/sw.js").catch(()=>{});
-}
-
-function mintaIzinNotifikasi(){
-  if("Notification" in window && Notification.permission === "default"){
-    Notification.requestPermission().catch(()=>{});
-  }
-}
-document.addEventListener("click", mintaIzinNotifikasi, {once: true});
-
-function bunyiTingIOS(){
-  try{
-    let ctx = new (window.AudioContext || window.webkitAudioContext)();
-    let osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime + 0.25);
-  }catch(e){}
-}
-
-function klikNotifBanner(){
-  let bn = document.getElementById("ios-notif-banner");
-  if(bn) bn.style.transform = "translate3d(-50%, -130%, 0)";
-  if(NOTIF_PEER){
-    bt("chat", document.querySelectorAll(".tab")[1]);
-    bukaChat(NOTIF_PEER);
-  }
-}
-
-function tampilkanNotifikasiIOS(peer, judul, isi, isUrgent=false){
-  NOTIF_PEER = peer;
-  bunyiTingIOS();
-  if(navigator.vibrate) try{ navigator.vibrate(isUrgent ? [200, 100, 200] : 40); }catch(e){}
-
-  // 1. Jika sedang di luar aplikasi / tab tersembunyi -> Tampilkan Notifikasi Sistem Android
-  if(document.hidden && "Notification" in window && Notification.permission === "granted"){
-    let opts = {
-      body: isi,
-      tag: "glint_" + peer + "_" + Date.now(),
-      renotify: true,
-      vibrate: isUrgent ? [250, 100, 250] : [100]
-    };
-    if(navigator.serviceWorker && navigator.serviceWorker.controller){
-      navigator.serviceWorker.ready.then(reg => reg.showNotification(judul, opts)).catch(()=>{});
-    } else {
-      try{ new Notification(judul, opts); }catch(e){}
-    }
-    return;
-  }
-
-  // 2. Jika sedang di dalam aplikasi -> Tampilkan Banner Kaca Melayang ala iPhone
-  let bn = document.getElementById("ios-notif-banner");
-  if(!bn) return;
-  document.getElementById("notif-title").innerText = judul;
-  document.getElementById("notif-body").innerText = isi;
-  renderAv(document.getElementById("notif-av"), peer, USERS_MAP[peer]);
-  bn.style.display = "flex";
-  requestAnimationFrame(() => {
-    bn.style.transform = "translate3d(-50%, 0, 0)";
-  });
-  clearTimeout(NOTIF_HIDE_TIMER);
-  NOTIF_HIDE_TIMER = setTimeout(() => {
-    bn.style.transform = "translate3d(-50%, -130%, 0)";
-  }, isUrgent ? 5000 : 3400);
-}
-
-async function pantauNotifikasi(){
-  if(!U) return;
-  try{
-    let [msgs, calls] = await Promise.all([
-      fetch("/api/pesan").then(r=>r.json()).catch(()=>({})),
-      fetch("/api/call").then(r=>r.json()).catch(()=>({}))
-    ]);
-
-    // Inisialisasi awal agar pesan lama tidak membanjiri notifikasi saat baru login
-    if(!NOTIF_READY){
-      Object.entries(msgs || {}).forEach(([k, m]) => {
-        if(m && typeof m === "object") KNOWN_MSG_STATE[m.id || k] = {react: m.react || "", tipe: m.tipe || ""};
-      });
-      Object.entries(calls || {}).forEach(([k, c]) => {
-        if(c && typeof c === "object") KNOWN_CALL_STATE[c.id || k] = c.status || "";
-      });
-      NOTIF_READY = true;
-      return;
-    }
-
-    // A. Cek Pesan Baru & Reaksi Emoji Baru
-    Object.entries(msgs || {}).forEach(([k, m]) => {
-      if(!m || typeof m !== "object" || k === "_presence") return;
-      let id = String(m.id || k);
-      let prev = KNOWN_MSG_STATE[id];
-
-      // 1. Pesan baru masuk untuk U
-      if(!prev){
-        KNOWN_MSG_STATE[id] = {react: m.react || "", tipe: m.tipe || ""};
-        if(m.penerima === U && m.pengirim !== U && m.tipe !== "call_log"){
-          let sedangBukaChatIni = (!document.hidden && AC === m.pengirim);
-          if(!sedangBukaChatIni){
-            let preview = m.tipe === "foto" ? "📷 Mengirim foto"
-              : (m.tipe === "vn" ? "🎙️ Mengirim pesan suara"
-              : (m.tipe === "lokasi" ? "📍 Membagikan lokasi" : m.konten));
-            tampilkanNotifikasiIOS(m.pengirim, "@" + m.pengirim, preview, false);
-          }
-        }
-      }
-      // 2. Lawan bicara memberi/mengubah Reaksi Emoji pada pesan milik U
-      else if((m.react || "") !== prev.react){
-        let oldR = prev.react;
-        prev.react = m.react || "";
-        if(m.pengirim === U && m.react && m.react !== oldR){
-          let sedangBukaChatIni = (!document.hidden && AC === m.penerima);
-          if(!sedangBukaChatIni){
-            let teksAsli = m.tipe === "vn" ? "pesan suara" : (m.tipe === "foto" ? "foto" : `"${m.konten}"`);
-            tampilkanNotifikasiIOS(m.penerima, "@" + m.penerima, `Bereaksi ${m.react} ke ${teksAsli}`, false);
-          }
-        }
-      }
-    });
-
-    // B. Cek Panggilan Masuk & Panggilan Tidak Terjawab
-    Object.entries(calls || {}).forEach(([k, c]) => {
-      if(!c || typeof c !== "object") return;
-      let cid = String(c.id || k);
-      let prevSt = KNOWN_CALL_STATE[cid];
-      let curSt = c.status || "";
-
-      if(prevSt !== curSt){
-        KNOWN_CALL_STATE[cid] = curSt;
-        let jenis = (c.mode === "video") ? "Video Call" : "Panggilan Suara";
-
-        // 1. Panggilan masuk saat di luar aplikasi / tab tersembunyi
-        if(c.callee === U && curSt === "ringing" && document.hidden){
-          tampilkanNotifikasiIOS(c.caller, `${jenis} Masuk`, `@${c.caller} memanggil Anda...`, true);
-        }
-        // 2. Panggilan tidak terjawab / dibatalkan untuk penerima (U)
-        else if(c.callee === U && (curSt === "missed" || (prevSt === "ringing" && curSt === "ended"))){
-          tampilkanNotifikasiIOS(c.caller, `${jenis} Tidak Terjawab`, `Dari @${c.caller} • Ketuk untuk membalas`, true);
-        }
-      }
-    });
-  }catch(e){}
-}
-
-setInterval(pantauNotifikasi, 1800);
-
-
-// ================= INTERACTIVE PROPORTIONAL iOS LIQUID PILL =================
-;(function(){
-  const pill = document.querySelector(".pill");
-  const slider = document.getElementById("pill-slider");
-  if(!pill || !slider) return;
-
-  const tabNames = ["beranda", "chat", "telepon", "status", "pengaturan"];
-  let isDragging = false, startX = 0, startLeft = 0, curLeft = 0;
-
-  function getTabs(){
-    return Array.from(pill.querySelectorAll(".tab"));
-  }
-
-  pill.addEventListener("touchstart", function(ev){
-    let t = ev.touches[0];
-    isDragging = true;
-    startX = t.clientX;
-    let actTab = pill.querySelector(".tab.act") || getTabs()[0];
-    startLeft = actTab ? (actTab.offsetLeft - 5) : 0;
-    curLeft = startLeft;
-    slider.classList.add("dragging");
-    slider.style.width = actTab.offsetWidth + "px";
-    slider.style.transform = `translate3d(${curLeft}px, 0, 0)`;
-  }, {passive: true});
-
-  pill.addEventListener("touchmove", function(ev){
-    if(!isDragging) return;
-    let t = ev.touches[0];
-    let dx = t.clientX - startX;
-    let maxLeft = pill.clientWidth - slider.offsetWidth - 10;
-    curLeft = Math.max(0, Math.min(maxLeft, startLeft + dx));
-    slider.style.transform = `translate3d(${curLeft}px, 0, 0)`;
-
-    let centerX = curLeft + 5 + (slider.offsetWidth / 2);
-    let tabs = getTabs();
-    tabs.forEach(tb => {
-      let tbCenter = tb.offsetLeft + (tb.offsetWidth / 2);
-      if(Math.abs(centerX - tbCenter) < tb.offsetWidth * 0.55){
-        tb.classList.add("under-lens");
-      } else {
-        tb.classList.remove("under-lens");
-      }
-    });
-  }, {passive: true});
-
-  pill.addEventListener("touchend", function(){
-    if(!isDragging) return;
-    isDragging = false;
-    slider.classList.remove("dragging");
-
-    let centerX = curLeft + 5 + (slider.offsetWidth / 2);
-    let tabs = getTabs();
-    let closestIdx = 0, minDist = 99999;
-    tabs.forEach((tb, idx) => {
-      let tbCenter = tb.offsetLeft + (tb.offsetWidth / 2);
-      let dist = Math.abs(centerX - tbCenter);
-      if(dist < minDist){ minDist = dist; closestIdx = idx; }
-    });
-
-    tabs.forEach(tb => tb.classList.remove("under-lens"));
-    let targetTab = tabs[closestIdx];
-    let targetName = tabNames[closestIdx] || "beranda";
-    if(navigator.vibrate) try{ navigator.vibrate(14); }catch(e){}
-    bt(targetName, targetTab);
-  });
-})();
-
-// ================= LOGIKA MENU TITIK TIGA (⋮) RUANG OBROLAN =================
-let MUTED_PEERS = JSON.parse(localStorage.getItem("glint_muted") || "{}");
-let TEMP_PEERS = JSON.parse(localStorage.getItem("glint_temp") || "{}");
-let BLOCKED_PEERS = JSON.parse(localStorage.getItem("glint_blocked") || "{}");
-let CLEARED_AT = JSON.parse(localStorage.getItem("glint_cleared") || "{}");
-
-function toggleRoomMenu(){
-  let ov = document.getElementById("room-menu-overlay");
-  if(!ov) return;
-  document.getElementById("rm-page-1").style.display = "block";
-  document.getElementById("rm-page-2").style.display = "none";
-  document.getElementById("rm-mute-lbl").innerText = MUTED_PEERS[AC] ? "Bunyikan notifikasi" : "Senyapkan notifikasi";
-  document.getElementById("rm-temp-lbl").innerText = TEMP_PEERS[AC] ? "Matikan pesan sementara" : "Pesan sementara (24j)";
-  document.getElementById("rm-block-lbl").innerText = BLOCKED_PEERS[AC] ? "Buka blokir" : "Blokir @" + AC;
-  ov.style.display = (ov.style.display === "block") ? "none" : "block";
-}
-
-function tutupRoomMenu(){
-  let ov = document.getElementById("room-menu-overlay");
-  if(ov) ov.style.display = "none";
-}
-
-function bukaSubMenuLainnya(){
-  document.getElementById("rm-page-1").style.display = "none";
-  document.getElementById("rm-page-2").style.display = "block";
-}
-
-function kembaliMenuUtama(){
-  document.getElementById("rm-page-2").style.display = "none";
-  document.getElementById("rm-page-1").style.display = "block";
-}
-
-function tutupCariChat(){
-  document.getElementById("in-chat-search").style.display = "none";
-  document.getElementById("inp-in-chat-q").value = "";
-  filterPesanLokal();
-}
-
-function filterPesanLokal(){
-  let q = (document.getElementById("inp-in-chat-q").value || "").toLowerCase().trim();
-  let b = document.getElementById("cbox");
-  if(!b) return;
-  b.querySelectorAll(".bbl").forEach(el => {
-    let txt = (el.innerText || "").toLowerCase();
-    el.style.display = (!q || txt.includes(q)) ? "inline-flex" : "none";
-  });
-}
-
-async function aksiMenuChat(aksi){
-  tutupRoomMenu();
-  if(!AC) return;
-
-  if(aksi === "kontak"){
-    bukaProfil(AC);
-  } else if(aksi === "cari"){
-    let box = document.getElementById("in-chat-search");
-    box.style.display = "flex";
-    document.getElementById("inp-in-chat-q").focus();
-  } else if(aksi === "media"){
-    let md = document.getElementById("media-modal");
-    let gr = document.getElementById("media-grid");
-    md.style.display = "flex";
-    gr.innerHTML = "<div style='grid-column:1/-1;text-align:center;opacity:.6;margin-top:30px'>Memuat media...</div>";
-    let d = await fetch("/api/pesan").then(r=>r.json()).catch(()=>({}));
-    let fotos = Object.values(d || {}).filter(m => m && m.tipe === "foto" && ((m.pengirim===U && m.penerima===AC) || (m.pengirim===AC && m.penerima===U)));
-    gr.innerHTML = fotos.length ? "" : "<div style='grid-column:1/-1;text-align:center;opacity:.6;margin-top:30px'>Belum ada foto di obrolan ini.</div>";
-    fotos.forEach(f => {
-      let im = document.createElement("img");
-      im.src = f.konten;
-      im.style.cssText = "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,0.2)";
-      gr.appendChild(im);
-    });
-  } else if(aksi === "mute"){
-    MUTED_PEERS[AC] = !MUTED_PEERS[AC];
-    localStorage.setItem("glint_muted", JSON.stringify(MUTED_PEERS));
-    alert(MUTED_PEERS[AC] ? `Notifikasi dari @${AC} disenyapkan.` : `Notifikasi dari @${AC} diaktifkan kembali.`);
-  } else if(aksi === "temp"){
-    TEMP_PEERS[AC] = !TEMP_PEERS[AC];
-    localStorage.setItem("glint_temp", JSON.stringify(TEMP_PEERS));
-    alert(TEMP_PEERS[AC] ? "Pesan sementara (24 jam) diaktifkan untuk obrolan ini." : "Pesan sementara dimatikan.");
-  } else if(aksi === "tema"){
-    document.getElementById("file-wp").click();
-  } else if(aksi === "bersihkan"){
-    if(confirm(`Bersihkan semua pesan dengan @${AC}?`)){
-      CLEARED_AT[AC] = Date.now();
-      localStorage.setItem("glint_cleared", JSON.stringify(CLEARED_AT));
-      LAST_MSG_HASH = "";
-      mp();
-    }
-  } else if(aksi === "ekspor"){
-    let b = document.getElementById("cbox");
-    let lines = [];
-    if(b) b.querySelectorAll(".bbl").forEach(el => {
-      let who = el.classList.contains("me") ? `@${U}` : `@${AC}`;
-      lines.push(`${who}: ${el.innerText.replace(/\n/g, " ")}`);
-    });
-    let blob = new Blob([lines.join("\n") || "Belum ada pesan."], {type: "text/plain"});
-    let a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Chat_${U}_${AC}.txt`;
-    a.click();
-  } else if(aksi === "blokir"){
-    BLOCKED_PEERS[AC] = !BLOCKED_PEERS[AC];
-    localStorage.setItem("glint_blocked", JSON.stringify(BLOCKED_PEERS));
-    alert(BLOCKED_PEERS[AC] ? `@${AC} telah diblokir.` : `Blokir @${AC} telah dibuka.`);
-  }
-}
-
-// Hormati pengaturan Senyapkan Notifikasi & Blokir pada sistem notifikasi
-const _origTampilNotif = window.tampilkanNotifikasiIOS;
-if(typeof _origTampilNotif === "function"){
-  window.tampilkanNotifikasiIOS = function(peer, judul, isi, isUrgent){
-    if(MUTED_PEERS[peer] || BLOCKED_PEERS[peer]) return;
-    _origTampilNotif(peer, judul, isi, isUrgent);
-  };
-}
-
-function togglePlusMenu(){
-  let pm = document.getElementById("plus-menu-overlay");
-  if(pm) pm.style.display = (pm.style.display === "block") ? "none" : "block";
-}
-function sisipEmojiCepat(){
-  let inp = document.getElementById("ip");
-  if(!inp) return;
-  inp.value += " 😊";
-  inp.focus();
-  cekInputChat();
-}
