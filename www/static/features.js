@@ -741,3 +741,75 @@ document.addEventListener("click", function(ev){
     };
   }
 })();
+
+// ================= CAPACITOR NATIVE ANDROID SYSTEM BACK & GESTURE HANDLER =================
+(function(){
+  function tutupSemuaDanKeBeranda(){
+    // 1. Jika kamera terbuka -> tutup kamera
+    var cam = document.getElementById("ios-cam-modal");
+    if(cam && cam.style.display === "flex"){
+      if(typeof window.tutupKameraIOS === "function") window.tutupKameraIOS();
+      return true;
+    }
+    // 2. Jika menu tekan lama / titik tiga / tanda + terbuka -> tutup menu
+    var ctx = document.getElementById("ios-context-overlay");
+    if(ctx && ctx.style.display === "flex"){
+      if(typeof window.tutupContextMenu === "function") window.tutupContextMenu();
+      return true;
+    }
+    var rm = document.getElementById("room-menu-overlay");
+    if(rm && rm.style.display === "block"){
+      if(typeof window.tutupRoomMenu === "function") window.tutupRoomMenu();
+      return true;
+    }
+    var pm = document.getElementById("plus-menu-overlay");
+    if(pm && pm.style.display === "block"){
+      pm.style.setProperty("display", "none", "important");
+      return true;
+    }
+    // 3. Jika modal profil / story / media / teman terbuka -> tutup modal
+    var modals = ["profile-modal", "story-modal", "media-modal", "friends-modal", "social-modal"];
+    for(var i = 0; i < modals.length; i++){
+      var m = document.getElementById(modals[i]);
+      if(m && m.style.display === "flex"){
+        m.style.setProperty("display", "none", "important");
+        return true;
+      }
+    }
+    // 4. Jika ruang obrolan terbuka -> tutup chat dengan animasi halus dan kembali ke Beranda
+    var room = document.getElementById("room-view");
+    if(room && (room.style.display === "flex" || room.classList.contains("room-active"))){
+      if(typeof window.tutupChat === "function") window.tutupChat();
+      var firstTab = document.querySelector(".pill .tab");
+      if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
+      return true;
+    }
+    // 5. Jika berada di tab selain Beranda -> kembali ke Beranda
+    var beranda = document.getElementById("p-beranda");
+    if(beranda && !beranda.classList.contains("act")){
+      var tabBeranda = document.querySelector(".pill .tab");
+      if(typeof bt === "function" && tabBeranda) bt("beranda", tabBeranda);
+      return true;
+    }
+    return false;
+  }
+
+  // Pasang listener native Capacitor App Plugin (menangkap tombol Back & Gestur Geser Android)
+  function pasangCapacitorBack(){
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+      window.Capacitor.Plugins.App.addListener("backButton", function(){
+        if(!tutupSemuaDanKeBeranda()){
+          window.Capacitor.Plugins.App.exitApp();
+        }
+      });
+      return true;
+    }
+    return false;
+  }
+
+  if(!pasangCapacitorBack()){
+    var retryCap = setInterval(function(){
+      if(pasangCapacitorBack()) clearInterval(retryCap);
+    }, 300);
+  }
+})();
