@@ -767,3 +767,84 @@ document.addEventListener("click", function(ev){
     var tmr = setInterval(function(){ if(pasangNativeBack()) clearInterval(tmr); }, 300);
   }
 })();
+
+
+// ================= AUTO-POPULATE BERANDA & CHAT DISCOVERY =================
+(function(){
+  var CUR_CHAT_FILTER = "all";
+
+  window.setChatFilter = function(f, btn){
+    CUR_CHAT_FILTER = f;
+    document.querySelectorAll(".fchip").forEach(function(el){
+      el.style.background = "rgba(36,37,40,0.72)";
+      el.style.color = "rgba(255,255,255,0.75)";
+    });
+    if(btn){
+      btn.style.background = "var(--accent-color, #0A84FF)";
+      btn.style.color = "#fff";
+    }
+    var cl = document.getElementById("clist");
+    if(!cl) return;
+    Array.from(cl.children).forEach(function(item){
+      var txt = item.innerText || "";
+      if(f === "all") item.style.display = "flex";
+      else if(f === "online") item.style.display = (txt.indexOf("Online") !== -1) ? "flex" : "none";
+      else if(f === "unread") item.style.display = item.querySelector(".ubadge") ? "flex" : "none";
+    });
+  };
+
+  function segarkanTampilanBerandaDanChat(){
+    if(typeof U === "undefined" || !U) return;
+
+    // 1. Update angka statistik di Beranda
+    var clCount = document.querySelectorAll("#clist .crd").length;
+    var sc = document.getElementById("stat-chats");
+    if(sc) sc.innerText = clCount;
+
+    var friendsCount = 0;
+    if(typeof FOLLOWS_MAP !== "undefined"){
+      Object.keys(FOLLOWS_MAP).forEach(function(k){
+        if(k.indexOf(U + "->") === 0 && FOLLOWS_MAP[k]) friendsCount++;
+      });
+    }
+    var sf = document.getElementById("stat-friends");
+    if(sf) sf.innerText = friendsCount;
+
+    var stList = (typeof ALL_STATUS !== "undefined") ? Object.values(ALL_STATUS) : [];
+    var ss = document.getElementById("stat-stories");
+    if(ss) ss.innerText = stList.length;
+
+    // 2. Render Story Tray di Beranda
+    var tray = document.getElementById("home-story-tray");
+    if(tray){
+      var htmlTray = "<div onclick=\"bukaKameraIOS('status')\" style=\"display:flex;flex-direction:column;align-items:center;gap:5px;min-width:58px;cursor:pointer\"><div style=\"width:50px;height:50px;border-radius:50%;border:2px dashed rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,0.06)\">+</div><span style=\"font-size:11px;opacity:.75\">Buat</span></div>";
+      var seenUsers = {};
+      stList.forEach(function(st){
+        if(!st || !st.user || seenUsers[st.user]) return;
+        seenUsers[st.user] = true;
+        var av = (typeof USERS_MAP !== "undefined" && USERS_MAP[st.user]) ? ("<img src=\"" + USERS_MAP[st.user] + "\">") : st.user.charAt(0).toUpperCase();
+        var bg = (typeof getAvBg === "function") ? getAvBg(st.user) : "var(--accent-color,#0A84FF)";
+        htmlTray += "<div onclick=\"bukaStoryUser('" + st.user + "')\" style=\"display:flex;flex-direction:column;align-items:center;gap:5px;min-width:58px;cursor:pointer\"><div class=\"av\" style=\"width:50px;height:50px;font-size:17px;background:" + bg + ";border:2px solid var(--accent-color,#0A84FF)\">" + av + "</div><span style=\"font-size:11px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">@" + st.user + "</span></div>";
+      });
+      tray.innerHTML = htmlTray;
+    }
+
+    // 3. Render Pengguna Terdaftar di bawah Daftar Chat
+    var disc = document.getElementById("discover-users-list");
+    if(disc && typeof USERS_MAP !== "undefined"){
+      var others = Object.keys(USERS_MAP).filter(function(k){ return k && k !== U; }).slice(0, 6);
+      if(others.length){
+        disc.innerHTML = others.map(function(u){
+          var av = USERS_MAP[u] ? ("<img src=\"" + USERS_MAP[u] + "\">") : u.charAt(0).toUpperCase();
+          var bg = (typeof getAvBg === "function") ? getAvBg(u) : "var(--accent-color,#0A84FF)";
+          return "<div onclick=\"bukaChat('" + u + "')\" style=\"display:flex;align-items:center;gap:12px;cursor:pointer;padding:4px 0\"><div class=\"av\" style=\"width:38px;height:38px;font-size:15px;background:" + bg + "\">" + av + "</div><div style=\"flex:1\"><div style=\"font-size:14px\">@" + u + "</div><div style=\"font-size:11px;opacity:.55\">Ketuk untuk mulai obrolan</div></div><span style=\"padding:5px 12px;border-radius:14px;background:rgba(255,255,255,0.09);font-size:11.5px\">Chat</span></div>";
+        }).join("");
+      } else {
+        disc.innerHTML = "<div style=\"font-size:12px;opacity:.5\">Belum ada pengguna lain yang terdaftar.</div>";
+      }
+    }
+  }
+
+  setInterval(segarkanTampilanBerandaDanChat, 2500);
+  setTimeout(segarkanTampilanBerandaDanChat, 600);
+})();
