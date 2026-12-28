@@ -612,3 +612,59 @@ document.addEventListener("click", function(ev){
     pantauGelembungBaru();
   }
 })();
+
+
+// ================= ZERO-LATENCY OPTIMISTIC SEND & SMOOTH ROOM OPEN =================
+(function(){
+  // 1. Pastikan bukaChat memicu kelas animasi ringan .opening tanpa lag
+  var prevBuka = window.bukaChat;
+  if(typeof prevBuka === "function"){
+    window.bukaChat = function(peer){
+      var rv = document.getElementById("room-view");
+      if(rv){
+        rv.classList.remove("closing");
+        rv.classList.remove("opening");
+        void rv.offsetWidth;
+        rv.classList.add("opening");
+      }
+      return prevBuka.apply(this, arguments);
+    };
+  }
+
+  // 2. Ganti fungsi kirim teks kt() menjadi Optimistic UI (muncul 0ms seketika saat tombol Send ditekan)
+  window.kt = function(){
+    var inp = document.getElementById("ip");
+    if(!inp || typeof AC === "undefined" || !AC) return;
+    var txt = inp.value.trim();
+    if(!txt) return;
+
+    var rep = (typeof CUR_REPLY !== "undefined") ? CUR_REPLY : "";
+    inp.value = "";
+    if(typeof cekInputChat === "function") cekInputChat();
+    if(typeof batalReply === "function") batalReply();
+    inp.focus();
+
+    // Langsung render gelembung ke layar dalam 0ms sebelum request jaringan selesai
+    var cbox = document.getElementById("cbox");
+    if(cbox){
+      var jam = new Date().toTimeString().slice(0, 5);
+      var bbl = document.createElement("div");
+      bbl.className = "bbl me instant-sent";
+      bbl.dataset.mtxt = txt;
+      var repHtml = rep ? ("<div style=\"font-size:11.5px;opacity:.78;border-left:2.5px solid #fff;padding-left:8px;margin-bottom:4px;width:100%\">" + rep.replace(/</g, "&lt;") + "</div>") : "";
+      bbl.innerHTML = repHtml + "<span>" + txt.replace(/</g, "&lt;") + "</span><span class=\"mt\">" + jam + " ✓</span>";
+      cbox.appendChild(bbl);
+      cbox.scrollTop = cbox.scrollHeight;
+    }
+
+    // Kirim ke server/Firebase di latar belakang tanpa menahan animasi layar
+    fetch("/api/kirim", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pengirim: U, penerima: AC, tipe: "teks", konten: txt, reply: rep})
+    }).then(function(){
+      if(typeof LAST_MSG_HASH !== "undefined") LAST_MSG_HASH = "";
+      if(typeof mp === "function") mp();
+    }).catch(function(){});
+  };
+})();

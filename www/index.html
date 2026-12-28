@@ -1369,6 +1369,60 @@ input::placeholder {
   animation: ios26BubbleRecv 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
+<style id="zero-lag-transitions">
+/* ================= ZERO-LAG 60FPS ROOM TRANSITION & INSTANT SEND ================= */
+@keyframes ios26FastRoomIn {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(64px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ios26FastRoomOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0);
+  }
+}
+
+#room-view {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+#room-view.opening {
+  animation: ios26FastRoomIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+}
+
+#room-view.closing {
+  animation: ios26FastRoomOut 0.20s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+
+/* Animasi gelembung kirim 0ms tanpa jeda */
+@keyframes instantBubbleFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, 16px, 0) scale3d(0.86, 0.86, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.bbl.instant-sent {
+  animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+</style>
 </head>
 <body>
 <div class="bg" id="app-bg"></div><div id="bg-overlay"></div>
