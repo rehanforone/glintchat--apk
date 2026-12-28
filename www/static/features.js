@@ -696,185 +696,74 @@ document.addEventListener("click", function(ev){
 })();
 
 
-// ================= SILKY iOS PUSH/POP CONTROLLER =================
-(function(){
-  var slideTimer = null;
 
-  var origBuka = window.bukaChat;
-  if(typeof origBuka === "function"){
+
+// ================= UNIFIED ROOM OPEN & GESTURE BACK TO BERANDA =================
+(function(){
+  // 1. Pastikan saat ruang chat dibuka, riwayat browser didorong sekali untuk gestur Android
+  var baseBukaChat = window.bukaChat;
+  if(typeof baseBukaChat === "function"){
     window.bukaChat = function(peer){
-      var rv = document.getElementById("room-view");
-      if(rv){
-        rv.style.display = "flex";
-        rv.classList.add("is-sliding");
-        rv.classList.remove("room-active");
-        void rv.offsetWidth;
-        requestAnimationFrame(function(){
-          rv.classList.add("room-active");
-          document.body.classList.add("in-room");
-        });
-        clearTimeout(slideTimer);
-        slideTimer = setTimeout(function(){
-          rv.classList.remove("is-sliding");
-        }, 350);
-      }
-      return origBuka.apply(this, arguments);
+      try{ history.pushState({glintChatOpen: 1}, ""); }catch(e){}
+      return baseBukaChat.apply(this, arguments);
     };
   }
 
-  var origTutup = window.tutupChat;
-  if(typeof origTutup === "function"){
-    window.tutupChat = function(){
-      var rv = document.getElementById("room-view");
-      if(rv && rv.style.display === "flex"){
-        rv.classList.add("is-sliding");
-        rv.classList.remove("room-active");
-        document.body.classList.remove("in-room");
-        clearTimeout(slideTimer);
-        slideTimer = setTimeout(function(){
-          rv.classList.remove("is-sliding");
-          origTutup.apply(this, arguments);
-        }, 320);
-        return;
-      }
-      return origTutup.apply(this, arguments);
-    };
-  }
-})();
-
-// ================= CAPACITOR NATIVE ANDROID SYSTEM BACK & GESTURE HANDLER =================
-(function(){
-  function tutupSemuaDanKeBeranda(){
-    // 1. Jika kamera terbuka -> tutup kamera
-    var cam = document.getElementById("ios-cam-modal");
-    if(cam && cam.style.display === "flex"){
-      if(typeof window.tutupKameraIOS === "function") window.tutupKameraIOS();
-      return true;
-    }
-    // 2. Jika menu tekan lama / titik tiga / tanda + terbuka -> tutup menu
-    var ctx = document.getElementById("ios-context-overlay");
-    if(ctx && ctx.style.display === "flex"){
-      if(typeof window.tutupContextMenu === "function") window.tutupContextMenu();
-      return true;
-    }
-    var rm = document.getElementById("room-menu-overlay");
-    if(rm && rm.style.display === "block"){
-      if(typeof window.tutupRoomMenu === "function") window.tutupRoomMenu();
-      return true;
-    }
-    var pm = document.getElementById("plus-menu-overlay");
-    if(pm && pm.style.display === "block"){
-      pm.style.setProperty("display", "none", "important");
-      return true;
-    }
-    // 3. Jika modal profil / story / media / teman terbuka -> tutup modal
-    var modals = ["profile-modal", "story-modal", "media-modal", "friends-modal", "social-modal"];
-    for(var i = 0; i < modals.length; i++){
-      var m = document.getElementById(modals[i]);
-      if(m && m.style.display === "flex"){
-        m.style.setProperty("display", "none", "important");
-        return true;
-      }
-    }
-    // 4. Jika ruang obrolan terbuka -> tutup chat dengan animasi halus dan kembali ke Beranda
-    var room = document.getElementById("room-view");
-    if(room && (room.style.display === "flex" || room.classList.contains("room-active"))){
-      if(typeof window.tutupChat === "function") window.tutupChat();
-      var firstTab = document.querySelector(".pill .tab");
-      if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
-      return true;
-    }
-    // 5. Jika berada di tab selain Beranda -> kembali ke Beranda
-    var beranda = document.getElementById("p-beranda");
-    if(beranda && !beranda.classList.contains("act")){
-      var tabBeranda = document.querySelector(".pill .tab");
-      if(typeof bt === "function" && tabBeranda) bt("beranda", tabBeranda);
-      return true;
-    }
-    return false;
-  }
-
-  // Pasang listener native Capacitor App Plugin (menangkap tombol Back & Gestur Geser Android)
-  function pasangCapacitorBack(){
-    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
-      window.Capacitor.Plugins.App.addListener("backButton", function(){
-        if(!tutupSemuaDanKeBeranda()){
-          window.Capacitor.Plugins.App.exitApp();
-        }
-      });
-      return true;
-    }
-    return false;
-  }
-
-  if(!pasangCapacitorBack()){
-    var retryCap = setInterval(function(){
-      if(pasangCapacitorBack()) clearInterval(retryCap);
-    }, 300);
-  }
-})();
-
-
-// ================= INSTANT CLEAN BACK TO BERANDA =================
-(function(){
-  function paksaKembaliKeBeranda(){
+  // 2. Fungsi tunggal yang memanggil tutupChat() resmi + pindah ke Beranda dengan UI lengkap 100%
+  function kembaliDariChatKeBeranda(){
     var rv = document.getElementById("room-view");
-    if(rv){
+    if(!rv || rv.style.display !== "flex") return false;
+
+    if(typeof window.tutupChat === "function"){
+      window.tutupChat();
+    } else {
       rv.style.display = "none";
-      rv.classList.remove("room-active", "is-sliding", "opening", "closing");
+      if(typeof AC !== "undefined") AC = "";
     }
-    document.body.classList.remove("in-room");
-    if(typeof AC !== "undefined") AC = "";
+
     var firstTab = document.querySelector(".pill .tab");
-    if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
+    if(typeof bt === "function" && firstTab){
+      bt("beranda", firstTab);
+    }
+    return true;
   }
 
+  // 3. Tangkap Gestur Geser Pinggir Layar Android (popstate)
   window.addEventListener("popstate", function(){
-    var rv = document.getElementById("room-view");
-    if(rv && rv.style.display === "flex"){
-      paksaKembaliKeBeranda();
-    }
+    kembaliDariChatKeBeranda();
   });
 
-  if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
-    window.Capacitor.Plugins.App.removeAllListeners().then(function(){
-      window.Capacitor.Plugins.App.addListener("backButton", function(){
-        var cam = document.getElementById("ios-cam-modal");
-        if(cam && cam.style.display === "flex"){ window.tutupKameraIOS(); return; }
-        var ctx = document.getElementById("ios-context-overlay");
-        if(ctx && ctx.style.display === "flex"){ window.tutupContextMenu(); return; }
-        var rm = document.getElementById("room-menu-overlay");
-        if(rm && rm.style.display === "block"){ window.tutupRoomMenu(); return; }
-        var pm = document.getElementById("plus-menu-overlay");
-        if(pm && pm.style.display === "block"){ pm.style.setProperty("display", "none", "important"); return; }
+  // 4. Tangkap Tombol Back & Gestur Native Capacitor Android
+  function pasangNativeBack(){
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+      window.Capacitor.Plugins.App.removeAllListeners().then(function(){
+        window.Capacitor.Plugins.App.addListener("backButton", function(){
+          var cam = document.getElementById("ios-cam-modal");
+          if(cam && cam.style.display === "flex"){ window.tutupKameraIOS(); return; }
+          var ctx = document.getElementById("ios-context-overlay");
+          if(ctx && ctx.style.display === "flex"){ window.tutupContextMenu(); return; }
+          var rm = document.getElementById("room-menu-overlay");
+          if(rm && rm.style.display === "block"){ window.tutupRoomMenu(); return; }
+          var pm = document.getElementById("plus-menu-overlay");
+          if(pm && pm.style.display === "block"){ pm.style.setProperty("display", "none", "important"); return; }
 
-        var rv = document.getElementById("room-view");
-        if(rv && rv.style.display === "flex"){
-          paksaKembaliKeBeranda();
-          return;
-        }
-        var beranda = document.getElementById("p-beranda");
-        if(beranda && !beranda.classList.contains("act")){
-          paksaKembaliKeBeranda();
-          return;
-        }
-        window.Capacitor.Plugins.App.exitApp();
+          if(kembaliDariChatKeBeranda()) return;
+
+          var beranda = document.getElementById("p-beranda");
+          if(beranda && !beranda.classList.contains("act")){
+            var t0 = document.querySelector(".pill .tab");
+            if(typeof bt === "function" && t0) bt("beranda", t0);
+            return;
+          }
+          window.Capacitor.Plugins.App.exitApp();
+        });
       });
-    });
+      return true;
+    }
+    return false;
   }
-})();
 
-
-// ================= REFRESH DOCK & SLIDER ON RETURN TO BERANDA =================
-(function(){
-  var origTutup2 = window.tutupChat;
-  if(typeof origTutup2 === "function"){
-    window.tutupChat = function(){
-      document.body.classList.remove("in-room");
-      var rv = document.getElementById("room-view");
-      if(rv) rv.style.display = "none";
-      var firstTab = document.querySelector(".pill .tab");
-      if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
-    };
+  if(!pasangNativeBack()){
+    var tmr = setInterval(function(){ if(pasangNativeBack()) clearInterval(tmr); }, 300);
   }
 })();

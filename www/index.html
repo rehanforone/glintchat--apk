@@ -1383,14 +1383,43 @@ input, textarea {
 }
 </style>
 
-<style id="zero-lag-transitions">
-/* ================= CLEAN INSTANT & SMOOTH ROOM VIEW (NO STUCK OVERLAY) ================= */
+
+
+<style id="clean-room-nav">
+/* ================= CLEAN ROOM OPEN/CLOSE & FULL UI RESTORE ================= */
+.hdr {
+  z-index: 90 !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.dock {
+  z-index: 100 !important;
+  opacity: 1 !important;
+  transform: translateX(-50%) !important;
+  pointer-events: auto !important;
+}
+.pg.act {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+
+/* Ruang Obrolan berada di lapisan z-index: 500 (di atas dock & header) dan meluncur mulus */
+@keyframes smoothRoomIn {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 #room-view {
   position: fixed !important;
   inset: 0 !important;
+  z-index: 500 !important;
   transform: translate3d(0, 0, 0) !important;
   opacity: 1 !important;
-  transition: opacity 0.22s ease !important;
+}
+
+#room-view[style*="flex"] {
+  animation: smoothRoomIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 @keyframes instantBubbleFly {
@@ -1399,30 +1428,6 @@ input, textarea {
 }
 .bbl.instant-sent {
   animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-</style>
-<style id="dock-visibility-lock">
-/* ================= KUNCI VISIBILITAS PIL GLASS BAWAH & HEADER ================= */
-.hdr {
-  display: flex !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-}
-.dock {
-  display: flex !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: translateX(-50%) !important;
-  pointer-events: auto !important;
-  z-index: 150 !important;
-}
-.pg.act {
-  display: flex !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-  pointer-events: auto !important;
 }
 </style>
 </head>
