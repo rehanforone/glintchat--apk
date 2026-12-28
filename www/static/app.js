@@ -13,7 +13,7 @@ window.fetch = async function(url, opts={}) {
       return new Response(JSON.stringify({status:"gagal", pesan:"Sandi min. 8 karakter & wajib kombinasi huruf, angka, dan simbol!"}));
     }
     let r = await _origFetch(`${DB}/users/${u}.json`).then(x=>x.json()).catch(()=>null);
-    if(r !== null) return new Response(JSON.stringify({status:"gagal", pesan:`Username @${u} sudah dipakai! Gunakan username lain.`}));
+    if(r && !r.error && (r.username || typeof r === "string")) return new Response(JSON.stringify({status:"gagal", pesan:`Username @${u} sudah dipakai! Gunakan username lain.`}));
     let acc = {username:u, password_hash:btoa(pw), avatar:"", bio:""};
     await _origFetch(`${DB}/users/${u}.json`, {method:"PUT", body:JSON.stringify(acc)});
     return new Response(JSON.stringify({status:"sukses", username:u, avatar:""}));
