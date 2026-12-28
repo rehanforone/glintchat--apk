@@ -256,3 +256,98 @@ document.addEventListener("click", function(ev){
     }, 220);
   };
 })();
+
+// ================= RESTORE LONG-PRESS REACTION & THREE-DOTS MENU =================
+(function(){
+  var lpTimer = null, lpActive = false;
+
+  window.bukaContextMenu = function(bbl){
+    if(!bbl || bbl.dataset.deleted === "1") return;
+    window.PICK_MSG_ID = bbl.dataset.mid || "";
+    window.PICK_MSG_TXT = bbl.dataset.mtxt || bbl.innerText.replace(/\d{2}:\d{2}.*$/, "").trim();
+    var isMe = bbl.classList.contains("me");
+    var prev = document.getElementById("ctx-msg-preview");
+    if(prev){
+      prev.innerText = window.PICK_MSG_TXT;
+      prev.style.background = isMe ? "var(--me-bubble-bg, #0058B8)" : "#202C33";
+    }
+    var db = document.getElementById("ctx-btn-delete");
+    if(db) db.style.display = isMe ? "flex" : "none";
+    if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
+    var ov = document.getElementById("ios-context-overlay");
+    if(ov) ov.style.setProperty("display", "flex", "important");
+  };
+
+  window.tutupContextMenu = function(){
+    var ov = document.getElementById("ios-context-overlay");
+    if(ov) ov.style.setProperty("display", "none", "important");
+  };
+
+  document.addEventListener("touchstart", function(ev){
+    var bbl = ev.target.closest(".bbl");
+    if(!bbl || ev.target.closest("a") || ev.target.closest("button")) return;
+    lpActive = false;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function(){
+      lpActive = true;
+      window.bukaContextMenu(bbl);
+    }, 360);
+  }, {passive: true});
+
+  document.addEventListener("touchmove", function(){ clearTimeout(lpTimer); }, {passive: true});
+  document.addEventListener("touchend", function(){ clearTimeout(lpTimer); }, {passive: true});
+
+  document.addEventListener("contextmenu", function(ev){
+    var bbl = ev.target.closest(".bbl");
+    if(bbl){ ev.preventDefault(); window.bukaContextMenu(bbl); }
+  }, true);
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t.closest("#btn-room-dots")){
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      if(typeof window.toggleRoomMenu === "function") window.toggleRoomMenu();
+      return;
+    }
+    var em = t.closest(".em-opt");
+    if(em){
+      window.tutupContextMenu();
+      if(window.PICK_MSG_ID){
+        fetch("/api/react", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({id: window.PICK_MSG_ID, emoji: em.dataset.em})
+        }).then(function(){
+          if(typeof LAST_MSG_HASH !== "undefined") LAST_MSG_HASH = "";
+          if(typeof mp === "function") mp();
+        });
+      }
+      return;
+    }
+    if(t.closest("#ctx-btn-reply")){
+      window.tutupContextMenu();
+      if(window.PICK_MSG_TXT && typeof setReply === "function") setReply(window.PICK_MSG_TXT);
+      return;
+    }
+    if(t.closest("#ctx-btn-copy")){
+      window.tutupContextMenu();
+      if(window.PICK_MSG_TXT && navigator.clipboard) navigator.clipboard.writeText(window.PICK_MSG_TXT);
+      return;
+    }
+    if(t.closest("#ctx-btn-delete")){
+      window.tutupContextMenu();
+      if(window.PICK_MSG_ID){
+        fetch("/api/delete_msg", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({id: window.PICK_MSG_ID})
+        }).then(function(){
+          if(typeof LAST_MSG_HASH !== "undefined") LAST_MSG_HASH = "";
+          if(typeof mp === "function") mp();
+        });
+      }
+      return;
+    }
+  }, true);
+})();
