@@ -813,3 +813,53 @@ document.addEventListener("click", function(ev){
     }, 300);
   }
 })();
+
+
+// ================= INSTANT CLEAN BACK TO BERANDA =================
+(function(){
+  function paksaKembaliKeBeranda(){
+    var rv = document.getElementById("room-view");
+    if(rv){
+      rv.style.display = "none";
+      rv.classList.remove("room-active", "is-sliding", "opening", "closing");
+    }
+    document.body.classList.remove("in-room");
+    if(typeof AC !== "undefined") AC = "";
+    var firstTab = document.querySelector(".pill .tab");
+    if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
+  }
+
+  window.addEventListener("popstate", function(){
+    var rv = document.getElementById("room-view");
+    if(rv && rv.style.display === "flex"){
+      paksaKembaliKeBeranda();
+    }
+  });
+
+  if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+    window.Capacitor.Plugins.App.removeAllListeners().then(function(){
+      window.Capacitor.Plugins.App.addListener("backButton", function(){
+        var cam = document.getElementById("ios-cam-modal");
+        if(cam && cam.style.display === "flex"){ window.tutupKameraIOS(); return; }
+        var ctx = document.getElementById("ios-context-overlay");
+        if(ctx && ctx.style.display === "flex"){ window.tutupContextMenu(); return; }
+        var rm = document.getElementById("room-menu-overlay");
+        if(rm && rm.style.display === "block"){ window.tutupRoomMenu(); return; }
+        var pm = document.getElementById("plus-menu-overlay");
+        if(pm && pm.style.display === "block"){ pm.style.setProperty("display", "none", "important"); return; }
+
+        var rv = document.getElementById("room-view");
+        if(rv && rv.style.display === "flex"){
+          paksaKembaliKeBeranda();
+          return;
+        }
+        var beranda = document.getElementById("p-beranda");
+        if(beranda && !beranda.classList.contains("act")){
+          paksaKembaliKeBeranda();
+          return;
+        }
+        window.Capacitor.Plugins.App.exitApp();
+      });
+    });
+  }
+})();

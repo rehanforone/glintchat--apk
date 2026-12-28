@@ -1382,52 +1382,23 @@ input, textarea {
   user-select: text !important;
 }
 </style>
+
 <style id="zero-lag-transitions">
-/* ================= SILKY 60FPS iOS NAVIGATION PUSH / POP (NO BLUR LAG) ================= */
+/* ================= CLEAN INSTANT & SMOOTH ROOM VIEW (NO STUCK OVERLAY) ================= */
 #room-view {
   position: fixed !important;
   inset: 0 !important;
-  transform: translate3d(100%, 0, 0);
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
-  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65) !important;
-}
-
-#room-view.room-active {
   transform: translate3d(0, 0, 0) !important;
   opacity: 1 !important;
+  transition: opacity 0.22s ease !important;
 }
 
-/* Matikan sementara backdrop-filter berat selama 340ms layar meluncur agar 100% mulus 60fps */
-#room-view.is-sliding #room-header,
-#room-view.is-sliding .cbar,
-#room-view.is-sliding .glass-pill-input,
-#room-view.is-sliding .rbtn {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background-color: rgba(24, 26, 30, 0.88) !important;
-}
-
-/* Efek kedalaman halus pada halaman utama & dock saat ruang chat dibuka */
-.pg, .dock, .hdr {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
-}
-body.in-room .pg.act,
-body.in-room .hdr,
-body.in-room .dock {
-  transform: translate3d(-18%, 0, 0) scale(0.96) !important;
-  opacity: 0.45 !important;
-  pointer-events: none !important;
-}
-
-/* Animasi gelembung kirim 0ms mulus */
 @keyframes instantBubbleFly {
-  0% { opacity: 0; transform: translate3d(12px, 18px, 0) scale3d(0.84, 0.84, 1); }
+  0% { opacity: 0; transform: translate3d(10px, 16px, 0) scale3d(0.86, 0.86, 1); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 .bbl.instant-sent {
-  animation: instantBubbleFly 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
 </head>
