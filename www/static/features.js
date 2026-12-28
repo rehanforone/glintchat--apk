@@ -694,3 +694,50 @@ document.addEventListener("click", function(ev){
     };
   }
 })();
+
+
+// ================= SILKY iOS PUSH/POP CONTROLLER =================
+(function(){
+  var slideTimer = null;
+
+  var origBuka = window.bukaChat;
+  if(typeof origBuka === "function"){
+    window.bukaChat = function(peer){
+      var rv = document.getElementById("room-view");
+      if(rv){
+        rv.style.display = "flex";
+        rv.classList.add("is-sliding");
+        rv.classList.remove("room-active");
+        void rv.offsetWidth;
+        requestAnimationFrame(function(){
+          rv.classList.add("room-active");
+          document.body.classList.add("in-room");
+        });
+        clearTimeout(slideTimer);
+        slideTimer = setTimeout(function(){
+          rv.classList.remove("is-sliding");
+        }, 350);
+      }
+      return origBuka.apply(this, arguments);
+    };
+  }
+
+  var origTutup = window.tutupChat;
+  if(typeof origTutup === "function"){
+    window.tutupChat = function(){
+      var rv = document.getElementById("room-view");
+      if(rv && rv.style.display === "flex"){
+        rv.classList.add("is-sliding");
+        rv.classList.remove("room-active");
+        document.body.classList.remove("in-room");
+        clearTimeout(slideTimer);
+        slideTimer = setTimeout(function(){
+          rv.classList.remove("is-sliding");
+          origTutup.apply(this, arguments);
+        }, 320);
+        return;
+      }
+      return origTutup.apply(this, arguments);
+    };
+  }
+})();

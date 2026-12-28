@@ -1369,60 +1369,7 @@ input::placeholder {
   animation: ios26BubbleRecv 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
-<style id="zero-lag-transitions">
-/* ================= ZERO-LAG 60FPS ROOM TRANSITION & INSTANT SEND ================= */
-@keyframes ios26FastRoomIn {
-  0% {
-    opacity: 0.65;
-    transform: translate3d(64px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
 
-@keyframes ios26FastRoomOut {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0);
-  }
-}
-
-#room-view {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  perspective: 1000px;
-}
-
-#room-view.opening {
-  animation: ios26FastRoomIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
-}
-
-#room-view.closing {
-  animation: ios26FastRoomOut 0.20s cubic-bezier(0.4, 0, 1, 1) forwards !important;
-}
-
-/* Animasi gelembung kirim 0ms tanpa jeda */
-@keyframes instantBubbleFly {
-  0% {
-    opacity: 0;
-    transform: translate3d(10px, 16px, 0) scale3d(0.86, 0.86, 1);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-  }
-}
-
-.bbl.instant-sent {
-  animation: instantBubbleFly 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-</style>
 <style id="native-webview-lock">
 /* ================= MATIKAN SELEKSI TEKS BAWAAN WEBVIEW (NO TERJEMAHKAN / SALIN) ================= */
 body, .bbl, .bbl *, .crd, .hdr, .pill, .tab, .rbtn, .cbtn, .rm-item, #room-header, #room-header * {
@@ -1433,6 +1380,54 @@ body, .bbl, .bbl *, .crd, .hdr, .pill, .tab, .rbtn, .cbtn, .rm-item, #room-heade
 input, textarea {
   -webkit-user-select: text !important;
   user-select: text !important;
+}
+</style>
+<style id="zero-lag-transitions">
+/* ================= SILKY 60FPS iOS NAVIGATION PUSH / POP (NO BLUR LAG) ================= */
+#room-view {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65) !important;
+}
+
+#room-view.room-active {
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1 !important;
+}
+
+/* Matikan sementara backdrop-filter berat selama 340ms layar meluncur agar 100% mulus 60fps */
+#room-view.is-sliding #room-header,
+#room-view.is-sliding .cbar,
+#room-view.is-sliding .glass-pill-input,
+#room-view.is-sliding .rbtn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(24, 26, 30, 0.88) !important;
+}
+
+/* Efek kedalaman halus pada halaman utama & dock saat ruang chat dibuka */
+.pg, .dock, .hdr {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+}
+body.in-room .pg.act,
+body.in-room .hdr,
+body.in-room .dock {
+  transform: translate3d(-18%, 0, 0) scale(0.96) !important;
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+}
+
+/* Animasi gelembung kirim 0ms mulus */
+@keyframes instantBubbleFly {
+  0% { opacity: 0; transform: translate3d(12px, 18px, 0) scale3d(0.84, 0.84, 1); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+.bbl.instant-sent {
+  animation: instantBubbleFly 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 </style>
 </head>
