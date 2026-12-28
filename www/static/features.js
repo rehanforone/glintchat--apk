@@ -515,3 +515,60 @@ document.addEventListener("click", function(ev){
     }
   }, {passive: true});
 })();
+
+// ================= KEMBALI LANGSUNG KE BERANDA DARI RUANG CHAT (GESTURE & BUTTON) =================
+(function(){
+  function tutupChatLangsungKeBeranda(){
+    if(typeof tutupChat === "function") tutupChat();
+    var firstTab = document.querySelector(".pill .tab");
+    if(typeof bt === "function" && firstTab){
+      bt("beranda", firstTab);
+    }
+  }
+
+  // 1. Dorong state history setiap kali ruang chat dibuka agar gestur geser Android langsung tertangkap
+  var origBukaChat = window.bukaChat;
+  if(typeof origBukaChat === "function"){
+    window.bukaChat = function(peer){
+      try{ history.pushState({glintRoom: peer}, ""); }catch(e){}
+      return origBukaChat.apply(this, arguments);
+    };
+  }
+
+  // 2. Tangkap Gestur Geser Sistem Android (popstate) & Tombol Back Bawaan HP (backbutton)
+  window.addEventListener("popstate", function(){
+    var room = document.getElementById("room-view");
+    if(room && room.style.display === "flex"){
+      tutupChatLangsungKeBeranda();
+    }
+  });
+
+  document.addEventListener("backbutton", function(ev){
+    var room = document.getElementById("room-view");
+    if(room && room.style.display === "flex"){
+      ev.preventDefault();
+      tutupChatLangsungKeBeranda();
+    }
+  }, true);
+
+  // 3. Perbarui Edge-Swipe Kiri agar saat dilepas langsung mendarat di Beranda
+  var sx = 0, swiping = false;
+  document.addEventListener("touchstart", function(ev){
+    if(ev.touches && ev.touches[0] && ev.touches[0].clientX <= 42){
+      var room = document.getElementById("room-view");
+      if(room && room.style.display === "flex"){
+        sx = ev.touches[0].clientX;
+        swiping = true;
+      }
+    }
+  }, {passive: true});
+
+  document.addEventListener("touchend", function(ev){
+    if(!swiping) return;
+    swiping = false;
+    var ex = (ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0].clientX : sx;
+    if(ex - sx > window.innerWidth * 0.25){
+      setTimeout(tutupChatLangsungKeBeranda, 250);
+    }
+  }, {passive: true});
+})();
