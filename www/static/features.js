@@ -351,3 +351,96 @@ document.addEventListener("click", function(ev){
     }
   }, true);
 })();
+
+// ================= KEEP KEYBOARD OPEN ON SEND & ANDROID HARDWARE BACK BUTTON =================
+(function(){
+  // 1. Pertahankan fokus & keyboard tetap terbuka saat tombol Kirim (#btn-send) ditekan
+  var sendBtn = document.getElementById("btn-send");
+  if(sendBtn){
+    sendBtn.addEventListener("touchstart", function(ev){
+      ev.preventDefault();
+      if(typeof kt === "function") kt();
+      var inp = document.getElementById("ip");
+      if(inp) inp.focus();
+    }, {passive: false});
+  }
+
+  // Bungkus fungsi kt() agar selalu mengembalikan fokus ke input #ip
+  var origKt = window.kt;
+  if(typeof origKt === "function"){
+    window.kt = async function(){
+      await origKt();
+      var inp = document.getElementById("ip");
+      if(inp) setTimeout(function(){ inp.focus(); }, 10);
+    };
+  }
+
+  // 2. Tangani Tombol Kembali (Back) Bawaan HP Android secara bertahap
+  function tanganiTombolKembaliHP(){
+    // Cek Kamera iOS
+    var cam = document.getElementById("ios-cam-modal");
+    if(cam && cam.style.display === "flex"){
+      if(typeof window.tutupKameraIOS === "function") window.tutupKameraIOS();
+      return true;
+    }
+    // Cek Context Menu Long-Press
+    var ctx = document.getElementById("ios-context-overlay");
+    if(ctx && ctx.style.display === "flex"){
+      if(typeof window.tutupContextMenu === "function") window.tutupContextMenu();
+      return true;
+    }
+    // Cek Menu Titik Tiga & Menu (+)
+    var rm = document.getElementById("room-menu-overlay");
+    if(rm && rm.style.display === "block"){
+      if(typeof window.tutupRoomMenu === "function") window.tutupRoomMenu();
+      return true;
+    }
+    var pm = document.getElementById("plus-menu-overlay");
+    if(pm && pm.style.display === "block"){
+      pm.style.setProperty("display", "none", "important");
+      return true;
+    }
+    // Cek Modal Profil / Story / Media / Teman / Social
+    var modals = ["profile-modal", "story-modal", "media-modal", "friends-modal", "social-modal"];
+    for(var i = 0; i < modals.length; i++){
+      var m = document.getElementById(modals[i]);
+      if(m && m.style.display === "flex"){
+        m.style.setProperty("display", "none", "important");
+        return true;
+      }
+    }
+    // Cek Search Bar di dalam Chat
+    var srch = document.getElementById("in-chat-search");
+    if(srch && srch.style.display === "flex"){
+      if(typeof window.tutupCariChat === "function") window.tutupCariChat();
+      return true;
+    }
+    // Cek Ruang Obrolan (Kembali ke daftar chat)
+    var room = document.getElementById("room-view");
+    if(room && room.style.display === "flex"){
+      if(typeof tutupChat === "function") tutupChat();
+      return true;
+    }
+    // Cek Tab Aktif (Jika bukan Beranda, kembali ke Beranda)
+    var beranda = document.getElementById("p-beranda");
+    if(beranda && !beranda.classList.contains("act")){
+      var firstTab = document.querySelector(".pill .tab");
+      if(typeof bt === "function" && firstTab) bt("beranda", firstTab);
+      return true;
+    }
+    return false;
+  }
+
+  // Dorong state history agar tombol Back Android memicu popstate (bukan langsung keluar APK)
+  try{ history.pushState({glint: 1}, ""); }catch(e){}
+  window.addEventListener("popstate", function(){
+    if(tanganiTombolKembaliHP()){
+      try{ history.pushState({glint: 1}, ""); }catch(e){}
+    }
+  });
+  document.addEventListener("backbutton", function(ev){
+    if(tanganiTombolKembaliHP()){
+      ev.preventDefault();
+    }
+  }, false);
+})();
